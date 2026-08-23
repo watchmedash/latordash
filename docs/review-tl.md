@@ -8,9 +8,15 @@ that I had flagged as doubtful, which are marked ⚠ and were confirmed as-is.
 usage across the set is fine and no change was made. Do not "fix" it later for
 consistency's sake — that was asked and answered.
 
-One question is still open, at the bottom of this file: whether the machine
-translations are usable as a free-text fallback. It does not block the corpus —
-the shipping lines are confirmed.
+**On the machine fallback: judged fine.** The reviewer looked at the OPUS-MT
+output at the bottom of this file and found it usable as a fallback — odd in
+places, but not misleading. Tagalog free text may therefore be machine
+translated, *labelled as machine output*, with the curated phrases still
+answering first. This makes Tagalog the only one of the four with a sanctioned
+fallback; the same model family is explicitly **not** sanctioned for Urdu, where
+it inverts a wage complaint into a confession.
+
+Both questions raised by this sheet are now answered. Nothing here is open.
 
 The 40 phrases Dashlator ships, in the Tagalog written for it.
 
@@ -265,9 +271,11 @@ translates free text into Tagalog it would be with Helsinki OPUS-MT, which score
 best of the four languages on paper. Whether that is *usable* is a judgement no
 score can make.
 
-Here is what it produced for a dozen of the phrases above. The question is not
-"is it as good as yours" — it is **"would this mislead someone, or just sound
+Here is what it produced for a dozen of the phrases above. The question was not
+"is it as good as yours" — it was **"would this mislead someone, or just sound
 odd?"**
+
+**Answered: odd, not misleading. Approved as a fallback.**
 
 **Do you have change?**
 

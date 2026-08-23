@@ -6,9 +6,11 @@ anything typed into it, still with no network?
 
 **The short answer, after running the experiments:** yes — and the answer is
 better than it looked on paper. The runtime works on Android and needs no
-network. Good models exist at 17–32 MB per direction for Hindi, Arabic and
-Urdu. The remaining gaps are Tagalog, and the fact that even good models get
-specific high-stakes phrases wrong.
+network. Good models exist at 17–32 MB per direction for Hindi, Arabic and Urdu,
+and Tagalog has a fallback a native speaker has signed off on. What is left is
+packaging, one unevaluated Urdu model, and the fact that even good models get
+specific high-stakes phrases wrong — which is why the curated phrasebook stays
+underneath all of it.
 
 This document was rewritten on 2026-08-23 after the two experiments below.
 Its first draft was wrong in one important way, noted at the end.
@@ -140,11 +142,18 @@ unreleased, which means Mozilla has not shipped it in Firefox, not that it is
 broken. **Nobody has evaluated it on our phrases**; I could not, because no
 prebuilt Marian/slimt binding installs on this machine.
 
-**Tagalog is now the real gap.** It is absent from Mozilla's registry entirely.
-The third-party app's index does list `translate-en-tl` and `translate-tl-en` at
-~26 MB, from a source it does not name — provenance would need checking before
-trusting it. Ironically OPUS-MT's Tagalog was the *best* of the four, so a
-fallback exists there if it must.
+**Tagalog has no Mozilla model, but it does have a usable fallback.** It is
+absent from Mozilla's registry entirely. OPUS-MT's Tagalog was the *best* of the
+four in experiment 2, and — unlike every other judgement in this document — that
+one has since been checked by a person rather than a metric: a Tagalog speaker
+read the machine output and judged it odd in places but **not misleading**, and
+approved it as a labelled fallback.
+
+What is left for Tagalog is packaging, not quality. Two routes: quantize the
+OPUS-MT models ourselves (~75 MB per direction at int8, permissively licensed,
+known provenance), or use the ~26 MB `translate-en-tl` / `translate-tl-en` packs
+in the third-party app's index — smaller, but from a source it does not name, so
+provenance would have to be established first.
 
 Totals if we ship what exists: **~160 MB** for Hindi, Arabic and Urdu both ways;
 ~215 MB with Tagalog. Google Play caps the main download at 200 MB, so these go
@@ -196,7 +205,7 @@ Per language, on the evidence:
 | Hindi | Ship it. Released, 17 MB per direction, verified good on our own phrases. |
 | Arabic | Ship it. Released, 32 MB per direction, best scores of the four. |
 | Urdu | Evaluate first. The model exists and scores well but Mozilla has not released it; run our 40 phrases through it before shipping. |
-| Tagalog | Phrasebook only for now. Absent from Mozilla; the alternative sources need provenance checks. |
+| Tagalog | Fallback approved. Absent from Mozilla, but a Tagalog speaker reviewed OPUS-MT's output on our own phrases and judged it odd-but-not-misleading. Open question is packaging, not quality — see below. |
 
 ---
 
