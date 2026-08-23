@@ -4,10 +4,13 @@
 (the repo owner).** No corrections were needed — including the eight lines below
 that I had flagged as doubtful, which are marked ⚠ and were confirmed as-is.
 
-Two questions raised in the original sheet were not settled and are still open,
-kept at the bottom of this file: whether *po* should be consistent across the
-whole set, and whether the machine translations are usable as a free-text
-fallback. Neither blocks the corpus — the shipping lines are confirmed.
+**On register: *po* is optional.** Both forms are natural Tagalog, so the mixed
+usage across the set is fine and no change was made. Do not "fix" it later for
+consistency's sake — that was asked and answered.
+
+One question is still open, at the bottom of this file: whether the machine
+translations are usable as a free-text fallback. It does not block the corpus —
+the shipping lines are confirmed.
 
 The 40 phrases Dashlator ships, in the Tagalog written for it.
 
@@ -18,10 +21,8 @@ least confident about, which is where a review is worth starting.
 
 Two things worth deciding as you go, because they run across the whole set:
 
-- **Register.** I was inconsistent about *po*. Some lines have it ("Sandali lang
-  po"), some do not ("Kukunin ko ito"). Someone holding a phone up to a nurse, a
-  foreman or a police officer is usually being polite — should *po* be everywhere,
-  or only where the phrase is addressed to a stranger?
+- ~~**Register.** I was inconsistent about *po*.~~ **Answered: *po* is optional.**
+  The mixed usage stands.
 - **Loanwords.** I kept English where it is what people actually say
   ("recruitment agent", "ID", "allergic"). Say if that reads wrong.
 
