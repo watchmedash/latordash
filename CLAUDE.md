@@ -56,8 +56,11 @@ block holds the original state logic that `DashlatorStore.kt` mirrors field for 
 - `README.md` — the human-facing version of this file: per-screen table, and the
   reasoning behind each decision that departs from the canvas.
 - `docs/translation-engine.md` — whether to bundle a real translation model instead of
-  translating by lookup. Read it before proposing ML Kit (it cannot be bundled) or NLLB
-  (its licence forbids this use case by name). Checked August 2026.
+  translating by lookup, with the results of two experiments that answered it. Read it
+  before proposing ML Kit (cannot be bundled), NLLB (its licence forbids this use case
+  by name) or OPUS-MT (it inverts the wage complaint into a confession in Urdu). The
+  models worth using are Mozilla's. `docs/mt-eval.py` re-runs the quality experiment
+  against the shipping corpus. Checked August 2026.
 - `HANDOFF.md` — the Claude Design bundle's own instructions; it describes `project/`,
   not this app, and its "read the canvas in full first" advice still applies.
 - The canvas's left column lists Assumptions and its right column lists **Next steps**.
