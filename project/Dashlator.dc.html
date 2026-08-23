@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&amp;family=Barlow+Condensed:wght@400;600&amp;family=Noto+Sans+Devanagari:wght@400;600&amp;family=Noto+Naskh+Arabic:wght@400;700&amp;family=Noto+Nastaliq+Urdu:wght@400;600&amp;display=swap">
+<style>
+body{margin:0;background:#f2f2f3}
+a{color:#416180;text-underline-offset:3px}
+a:hover{color:#1d2d3d}
+@keyframes dl-bar{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes dl-ring{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}
+textarea{font-family:'Barlow',system-ui,sans-serif}
+::selection{background:rgba(89,128,166,.3)}
+</style>
+</helmet>
+
+<div style="display:flex;align-items:flex-start;gap:52px;padding:48px 56px 72px;background:#f2f2f3;color:#1d1f20;font-family:'Barlow',system-ui,sans-serif;font-size:15px;line-height:1.55;min-height:100vh">
+
+<div style="width:330px;flex:none;display:flex;flex-direction:column;gap:26px">
+<div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#5980a6;margin-bottom:6px">Offline translator · Android</div>
+<h1 style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:46px;line-height:1;letter-spacing:-.02em;margin:0 0 10px">Dashlator</h1>
+<p style="margin:0;font-size:14px;color:rgba(29,31,32,.62);text-wrap:pretty">Five languages bundled in the binary. English, हिन्दी, العربية, اردو, Tagalog — text, voice, camera and two-way conversation with no network permission requested at any point.</p>
+</div>
+
+<div style="position:relative;border:1px solid rgba(29,31,32,.16);padding:16px 16px 14px">
+<i style="position:absolute;top:-6px;left:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<i style="position:absolute;top:-6px;right:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<i style="position:absolute;bottom:-6px;left:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<i style="position:absolute;bottom:-6px;right:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(29,31,32,.55);margin-bottom:10px">Assumptions</div>
+<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:rgba(29,31,32,.75)">
+<li>"Hindu" read as <strong>Hindi</strong>.</li>
+<li>Audience skews to migrant workers in the Gulf, so work and health phrases lead the phrasebook.</li>
+<li>All five packs (104 MB) ship inside the app. The packs screen manages voices and updates, never a first download.</li>
+<li>ML Kit on-device translation pivots through English; Urdu↔Tagalog is marked as a two-step hop.</li>
+<li>Urdu replaces Nepali: Google's offline TTS ships an Urdu voice, so all five languages can be read aloud.</li>
+</ul>
+</div>
+
+<div style="position:relative;border:1px solid rgba(29,31,32,.16);padding:16px 16px 14px">
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(29,31,32,.55);margin-bottom:10px">Reasoning</div>
+<p style="margin:0 0 8px;font-size:13px;color:rgba(29,31,32,.75)">One screen does the work. The pair bar, the input plate and the output plate stack in a single column so a supervisor can hold the phone out one-handed and the other person reads the bottom half.</p>
+<p style="margin:0 0 8px;font-size:13px;color:rgba(29,31,32,.75)">Offline state is stated, not implied: a persistent OFFLINE chip in the status row and pack size printed next to every language.</p>
+<p style="margin:0;font-size:13px;color:rgba(29,31,32,.75)">Romanization is a toggle, held in the output plate where it is read, not buried in settings.</p>
+</div>
+
+<div style="position:relative;border:1px solid rgba(29,31,32,.16);padding:16px">
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(29,31,32,.55);margin-bottom:10px">Live in this prototype</div>
+<p style="margin:0;font-size:13px;color:rgba(29,31,32,.75)">Tabs, language picking and swap, seven real phrases in all five languages, romanization toggle, phrasebook saving, history logging, conversation turns, settings toggles. Speak buttons call the browser's speech engine, so the voice you hear depends on what your machine has installed.</p>
+</div>
+</div>
+
+<div style="flex:none;display:flex;flex-direction:column;gap:14px;align-items:center">
+<div style="position:relative;width:390px;height:844px;border:1px solid rgba(29,31,32,.16);background:#f2f2f3;display:flex;flex-direction:column;overflow:hidden">
+<i style="position:absolute;top:-6px;left:-6px;width:11px;height:11px;z-index:5"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<i style="position:absolute;top:-6px;right:-6px;width:11px;height:11px;z-index:5"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<i style="position:absolute;bottom:-6px;left:-6px;width:11px;height:11px;z-index:5"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<i style="position:absolute;bottom:-6px;right:-6px;width:11px;height:11px;z-index:5"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+
+<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 6px;font-size:11px;letter-spacing:.04em;color:rgba(29,31,32,.6);flex:none">
+<span style="font-variant-numeric:tabular-nums">9:41</span>
+<span style="display:inline-flex;align-items:center;gap:5px;font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#416180;border:1px solid rgba(89,128,166,.5);padding:1px 7px">
+<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3l20 18M5 12.5a11 11 0 0 1 4-2.6M9.5 16a6 6 0 0 1 6.5-.4"></path><circle cx="12" cy="20" r="1"></circle></svg>
+Offline
+</span>
+<span style="display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums">86%<i style="display:inline-block;width:20px;height:10px;border:1px solid rgba(29,31,32,.45);position:relative"><i style="position:absolute;inset:1.5px;right:4px;background:rgba(29,31,32,.6)"></i></i></span>
+</div>
+
+<div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column">
+
+<sc-if value="{{ isTranslate }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:14px;padding:8px 16px 22px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:27px;margin:0;letter-spacing:-.01em">Translate</h2>
+<div style="display:flex;gap:6px">
+<button onClick="{{ goHistory }}" style="width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(29,31,32,.16);background:transparent;color:#1d1f20;cursor:pointer" style-hover="background:rgba(29,31,32,.06)">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l4 2"></path></svg>
+</button>
+<button onClick="{{ goSettings }}" style="width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(29,31,32,.16);background:transparent;color:#1d1f20;cursor:pointer" style-hover="background:rgba(29,31,32,.06)">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h9M19 8h1M4 16h3M13 16h7"></path><circle cx="16" cy="8" r="2.2"></circle><circle cx="10" cy="16" r="2.2"></circle></svg>
+</button>
+</div>
+</div>
+
+<div style="display:flex;align-items:stretch;border:1px solid rgba(29,31,32,.16)">
+<button onClick="{{ pickSrc }}" style="flex:1;min-width:0;text-align:left;padding:9px 12px;background:transparent;border:0;cursor:pointer;color:#1d1f20;font-family:'Barlow',sans-serif" style-hover="background:rgba(29,31,32,.05)">
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,31,32,.5)">I speak</div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:19px;line-height:1.2">{{ srcName }}</div>
+</button>
+<button onClick="{{ swap }}" style="width:46px;flex:none;display:grid;place-items:center;border:0;border-left:1px solid rgba(29,31,32,.16);border-right:1px solid rgba(29,31,32,.16);background:transparent;color:#5980a6;cursor:pointer" style-hover="background:rgba(89,128,166,.12)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"></path></svg>
+</button>
+<button onClick="{{ pickTgt }}" style="flex:1;min-width:0;text-align:right;padding:9px 12px;background:transparent;border:0;cursor:pointer;color:#1d1f20;font-family:'Barlow',sans-serif" style-hover="background:rgba(29,31,32,.05)">
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,31,32,.5)">They read</div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:19px;line-height:1.2">{{ tgtName }}</div>
+</button>
+</div>
+
+<div style="position:relative;border:1px solid rgba(29,31,32,.16);padding:12px 12px 10px;display:flex;flex-direction:column;gap:8px">
+<i style="position:absolute;top:-6px;left:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<i style="position:absolute;top:-6px;right:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<i style="position:absolute;bottom:-6px;left:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<i style="position:absolute;bottom:-6px;right:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,31,32,.5)">{{ srcName }}</span>
+<button onClick="{{ clear }}" style="border:0;background:transparent;color:#416180;font-size:11px;cursor:pointer;padding:2px 4px;font-family:'Barlow',sans-serif" style-hover="background:rgba(89,128,166,.12)">Clear</button>
+</div>
+<textarea rows="2" value="{{ inputText }}" onChange="{{ onType }}" placeholder="Type, speak or scan" dir="{{ srcDir }}" style="width:100%;border:0;background:transparent;resize:none;font-size:21px;line-height:1.35;color:#1d1f20;outline:none;padding:0;caret-color:#5980a6"></textarea>
+<div style="display:flex;align-items:center;gap:8px;padding-top:2px">
+<button onClick="{{ startVoice }}" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;background:#5980a6;color:#f2f2f3;border:1px solid #5980a6;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px;letter-spacing:.02em" style-hover="background:#597ea3" style-active="background:#416180">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"></path><path d="M12 19v3"></path></svg>
+Speak to translate
+</button>
+<button onClick="{{ speakInput }}" title="Read input aloud" style="width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(29,31,32,.16);background:transparent;color:#1d1f20;cursor:pointer" style-hover="background:rgba(29,31,32,.06)">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="M15.5 9.5a4 4 0 0 1 0 5"></path></svg>
+</button>
+<button onClick="{{ goCamera }}" title="Scan text" style="width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(29,31,32,.16);background:transparent;color:#1d1f20;cursor:pointer" style-hover="background:rgba(29,31,32,.06)">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8h3.5L8.5 6h7l2 2H21v12H3z"></path><circle cx="12" cy="14" r="3.5"></circle></svg>
+</button>
+</div>
+</div>
+
+<div style="position:relative;border:1px solid rgba(29,31,32,.16);background:rgba(89,128,166,.07);padding:12px;display:flex;flex-direction:column;gap:10px">
+<i style="position:absolute;top:-6px;left:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(89,128,166,.75)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(89,128,166,.75)"></i></i>
+<i style="position:absolute;top:-6px;right:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(89,128,166,.75)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(89,128,166,.75)"></i></i>
+<i style="position:absolute;bottom:-6px;left:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(89,128,166,.75)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(89,128,166,.75)"></i></i>
+<i style="position:absolute;bottom:-6px;right:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(89,128,166,.75)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(89,128,166,.75)"></i></i>
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#416180">{{ tgtName }} · on-device</span>
+<span style="font-size:10px;color:rgba(29,31,32,.5);font-variant-numeric:tabular-nums">{{ latency }}</span>
+</div>
+<div dir="{{ tgtDir }}" style="font-size:26px;line-height:1.4;min-height:36px">{{ outText }}</div>
+<sc-if value="{{ showRoman }}" hint-placeholder-val="{{ false }}">
+<div dir="ltr" style="font-size:13px;color:rgba(29,31,32,.6);font-style:italic;margin-top:-4px">{{ outRoman }}</div>
+</sc-if>
+<sc-if value="{{ noMatch }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:12px;color:rgba(29,31,32,.55);line-height:1.5">This prototype carries seven phrases in all five languages. Tap one below to see real output.</div>
+</sc-if>
+<div style="display:flex;align-items:center;gap:8px;border-top:1px solid rgba(89,128,166,.3);padding-top:9px">
+<button onClick="{{ speakOut }}" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:38px;border:1px solid #5980a6;background:transparent;color:#416180;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px" style-hover="background:rgba(89,128,166,.14)">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="M15.5 9.5a4 4 0 0 1 0 5"></path><path d="M18.5 7a7.5 7.5 0 0 1 0 10"></path></svg>
+{{ speakLabel }}
+</button>
+<button onClick="{{ toggleRoman }}" style="height:38px;padding:0 11px;border:1px solid rgba(29,31,32,.16);background:{{ romanBg }};color:{{ romanFg }};cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:.04em">Aa</button>
+<button onClick="{{ toggleSave }}" style="width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(29,31,32,.16);background:transparent;color:{{ starFg }};cursor:pointer" style-hover="background:rgba(29,31,32,.06)">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="{{ starFill }}" stroke="currentColor" stroke-width="1.5"><path d="M12 3.5l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6L3.3 9.9l6-.9z"></path></svg>
+</button>
+</div>
+</div>
+
+<div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,31,32,.5);margin-bottom:8px">Quick phrases</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{ chips }}" as="c" hint-placeholder-count="5">
+<button onClick="{{ c.pick }}" style="border:1px solid rgba(29,31,32,.16);background:{{ c.bg }};color:{{ c.fg }};padding:5px 10px;font-size:12px;cursor:pointer;font-family:'Barlow',sans-serif;text-align:left" style-hover="border-color:#5980a6">{{ c.label }}</button>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isConv }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div style="padding:8px 16px 12px">
+<h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:27px;margin:0">Conversation</h2>
+<div style="font-size:12px;color:rgba(29,31,32,.55)">{{ convPair }} · both sides on-device</div>
+</div>
+<div style="flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 16px 16px">
+<sc-for list="{{ convList }}" as="t" hint-placeholder-count="3">
+<div style="display:flex;justify-content:{{ t.align }}">
+<div style="max-width:80%;border:1px solid {{ t.border }};background:{{ t.bg }};padding:9px 11px;display:flex;flex-direction:column;gap:5px">
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,31,32,.5)">{{ t.who }}</div>
+<div dir="{{ t.dir }}" style="font-size:17px;line-height:1.35">{{ t.text }}</div>
+<div dir="{{ t.trDir }}" style="font-size:14px;line-height:1.35;color:#416180;border-top:1px solid rgba(29,31,32,.12);padding-top:5px">{{ t.tr }}</div>
+<button onClick="{{ t.speak }}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;color:#416180;font-size:11px;cursor:pointer;padding:2px 0;font-family:'Barlow',sans-serif">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="M15.5 9.5a4 4 0 0 1 0 5"></path></svg>
+Replay
+</button>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="flex:none;display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid rgba(29,31,32,.16)">
+<button onClick="{{ turnMine }}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:1px solid #5980a6;background:#5980a6;color:#f2f2f3;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px" style-hover="background:#597ea3">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"></path></svg>
+{{ srcName }}
+</button>
+<button onClick="{{ turnTheirs }}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 6px;border:1px solid rgba(29,31,32,.16);background:transparent;color:#1d1f20;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px" style-hover="background:rgba(29,31,32,.06)">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5 10.5v1a7 7 0 0 0 14 0v-1"></path></svg>
+{{ tgtName }}
+</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPhrase }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px;padding:8px 16px 22px">
+<h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:27px;margin:0">Phrasebook</h2>
+<div style="display:flex;gap:6px;flex-wrap:wrap">
+<sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+<button onClick="{{ c.pick }}" style="border:1px solid rgba(29,31,32,.16);background:{{ c.bg }};color:{{ c.fg }};padding:5px 11px;font-size:12px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase">{{ c.label }}</button>
+</sc-for>
+</div>
+<sc-for list="{{ phraseList }}" as="p" hint-placeholder-count="4">
+<div style="border:1px solid rgba(29,31,32,.16);padding:11px 12px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+<div style="font-size:14px;color:rgba(29,31,32,.7);flex:1">{{ p.src }}</div>
+<button onClick="{{ p.star }}" style="width:28px;height:28px;flex:none;display:grid;place-items:center;border:0;background:transparent;color:{{ p.starFg }};cursor:pointer">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="{{ p.starFill }}" stroke="currentColor" stroke-width="1.5"><path d="M12 3.5l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6L3.3 9.9l6-.9z"></path></svg>
+</button>
+</div>
+<div dir="{{ p.dir }}" style="font-size:19px;line-height:1.35">{{ p.out }}</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+<div style="font-size:11px;font-style:italic;color:rgba(29,31,32,.5)">{{ p.roman }}</div>
+<button onClick="{{ p.speak }}" style="display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(29,31,32,.16);background:transparent;color:#416180;font-size:11px;cursor:pointer;padding:4px 9px;font-family:'Barlow',sans-serif" style-hover="background:rgba(89,128,166,.12)">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="M15.5 9.5a4 4 0 0 1 0 5"></path></svg>
+Play
+</button>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPacks }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:14px;padding:8px 16px 22px">
+<h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:27px;margin:0">Language packs</h2>
+<div style="position:relative;border:1px solid rgba(29,31,32,.16);padding:13px;display:flex;align-items:center;justify-content:space-between">
+<i style="position:absolute;top:-6px;left:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<i style="position:absolute;bottom:-6px;right:-6px;width:11px;height:11px"><i style="position:absolute;left:5px;top:0;width:1px;height:11px;background:rgba(29,31,32,.45)"></i><i style="position:absolute;top:5px;left:0;width:11px;height:1px;background:rgba(29,31,32,.45)"></i></i>
+<div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,31,32,.5)">Bundled with install</div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:30px;line-height:1.1">104 MB</div>
+</div>
+<div style="text-align:right;font-size:12px;color:rgba(29,31,32,.6);line-height:1.4">5 of 5 packs<br>0 downloads pending</div>
+</div>
+<sc-for list="{{ packs }}" as="p" hint-placeholder-count="5">
+<div style="border:1px solid rgba(29,31,32,.16);padding:11px 12px;display:flex;align-items:center;gap:12px">
+<div style="flex:1;min-width:0">
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:19px;line-height:1.2">{{ p.name }}</div>
+<div style="font-size:11px;color:rgba(29,31,32,.55)">{{ p.meta }}</div>
+</div>
+<span style="font-size:11px;padding:3px 8px;background:{{ p.tagBg }};color:{{ p.tagFg }};font-family:'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase">{{ p.tag }}</span>
+<span style="font-size:12px;color:rgba(29,31,32,.6);font-variant-numeric:tabular-nums;width:46px;text-align:right">{{ p.size }}</span>
+</div>
+</sc-for>
+<p style="margin:0;font-size:12px;color:rgba(29,31,32,.55);line-height:1.5">Every pack ships inside the APK. Dashlator declares no INTERNET permission, so nothing here can be fetched, metered or expired. Voice packs come from the system TTS engine; where a device has none, Dashlator falls back to romanized text.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{ isHistory }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:12px;padding:8px 16px 22px">
+<div style="display:flex;align-items:center;gap:8px">
+<button onClick="{{ back }}" style="width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(29,31,32,.16);background:transparent;color:#1d1f20;cursor:pointer" style-hover="background:rgba(29,31,32,.06)">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"></path></svg>
+</button>
+<h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:25px;margin:0">History</h2>
+</div>
+<sc-for list="{{ histList }}" as="h" hint-placeholder-count="4">
+<button onClick="{{ h.open }}" style="width:100%;text-align:left;border:0;border-bottom:1px solid rgba(29,31,32,.12);background:transparent;padding:10px 2px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-family:'Barlow',sans-serif" style-hover="background:rgba(29,31,32,.04)">
+<div style="display:flex;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(29,31,32,.45);font-family:'Barlow Condensed',sans-serif">
+<span>{{ h.pair }}</span><span>{{ h.when }}</span>
+</div>
+<div style="font-size:14px;color:rgba(29,31,32,.7)">{{ h.src }}</div>
+<div dir="{{ h.dir }}" style="font-size:17px">{{ h.out }}</div>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px;padding:8px 16px 22px">
+<div style="display:flex;align-items:center;gap:8px">
+<button onClick="{{ back }}" style="width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(29,31,32,.16);background:transparent;color:#1d1f20;cursor:pointer" style-hover="background:rgba(29,31,32,.06)">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"></path></svg>
+</button>
+<h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:25px;margin:0">Settings</h2>
+</div>
+<div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,31,32,.5);margin-bottom:8px">Reading</div>
+<sc-for list="{{ toggles }}" as="t" hint-placeholder-count="3">
+<div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid rgba(29,31,32,.12)">
+<div style="flex:1">
+<div style="font-size:14px">{{ t.label }}</div>
+<div style="font-size:11px;color:rgba(29,31,32,.55)">{{ t.note }}</div>
+</div>
+<button onClick="{{ t.toggle }}" style="width:44px;height:24px;flex:none;border:1px solid {{ t.border }};background:{{ t.bg }};cursor:pointer;position:relative;padding:0">
+<i style="position:absolute;top:2px;left:{{ t.knob }};width:16px;height:16px;background:{{ t.knobBg }};transition:left .16s ease"></i>
+</button>
+</div>
+</sc-for>
+</div>
+<div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,31,32,.5);margin-bottom:8px">Speech rate</div>
+<div style="display:flex;border:1px solid rgba(29,31,32,.16)">
+<sc-for list="{{ rates }}" as="r" hint-placeholder-count="3">
+<button onClick="{{ r.pick }}" style="flex:1;padding:8px 0;border:0;border-left:1px solid rgba(29,31,32,.16);background:{{ r.bg }};color:{{ r.fg }};cursor:pointer;font-size:13px;font-family:'Barlow',sans-serif">{{ r.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="border:1px solid rgba(89,128,166,.5);background:rgba(89,128,166,.08);padding:12px;display:flex;gap:10px;align-items:flex-start">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#416180" stroke-width="1.5" style="flex:none;margin-top:2px"><rect x="4" y="10" width="16" height="11"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+<div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:15px;color:#1d2d3d">Offline lock — permanent</div>
+<div style="font-size:12px;color:rgba(29,31,32,.65);line-height:1.5">No network permission is declared in the manifest. There is nothing to switch off.</div>
+</div>
+</div>
+<button onClick="{{ goOnboard }}" style="align-self:flex-start;border:1px solid rgba(29,31,32,.16);background:transparent;padding:8px 12px;font-family:'Barlow Condensed',sans-serif;font-size:14px;color:#1d1f20;cursor:pointer" style-hover="background:rgba(29,31,32,.06)">Replay first-run setup</button>
+</div>
+</sc-if>
+
+</div>
+
+<div style="flex:none;display:flex;border-top:1px solid rgba(29,31,32,.16)">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+<button onClick="{{ t.go }}" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 12px;border:0;border-top:2px solid {{ t.mark }};background:transparent;color:{{ t.fg }};cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.06em;text-transform:uppercase" style-hover="background:rgba(29,31,32,.04)">
+<span style="display:block" dangerouslySetInnerHTML="{{ t.icon }}"></span>
+{{ t.label }}
+</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ listening }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(29,45,61,.55);display:flex;align-items:flex-end;z-index:10">
+<div style="width:100%;background:#f2f2f3;border-top:1px solid rgba(29,31,32,.16);padding:22px 20px 26px;display:flex;flex-direction:column;align-items:center;gap:16px">
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#416180">Listening · {{ srcName }} · on-device</div>
+<div style="display:flex;align-items:center;gap:5px;height:56px">
+<i style="width:5px;height:44px;background:#5980a6;animation:dl-bar 1s ease-in-out infinite"></i>
+<i style="width:5px;height:44px;background:#5980a6;animation:dl-bar 1s ease-in-out .12s infinite"></i>
+<i style="width:5px;height:44px;background:#5980a6;animation:dl-bar 1s ease-in-out .24s infinite"></i>
+<i style="width:5px;height:44px;background:#5980a6;animation:dl-bar 1s ease-in-out .36s infinite"></i>
+<i style="width:5px;height:44px;background:#5980a6;animation:dl-bar 1s ease-in-out .48s infinite"></i>
+<i style="width:5px;height:44px;background:#5980a6;animation:dl-bar 1s ease-in-out .6s infinite"></i>
+<i style="width:5px;height:44px;background:#5980a6;animation:dl-bar 1s ease-in-out .72s infinite"></i>
+</div>
+<div dir="{{ srcDir }}" style="font-size:20px;text-align:center;line-height:1.35">{{ heardText }}</div>
+<div style="display:flex;gap:8px;width:100%">
+<button onClick="{{ cancelVoice }}" style="flex:1;height:42px;border:1px solid rgba(29,31,32,.16);background:transparent;color:#1d1f20;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px" style-hover="background:rgba(29,31,32,.06)">Cancel</button>
+<button onClick="{{ stopVoice }}" style="flex:2;height:42px;border:1px solid #5980a6;background:#5980a6;color:#f2f2f3;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:14px" style-hover="background:#597ea3">Translate this</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ picking }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(29,45,61,.55);display:flex;align-items:flex-end;z-index:11">
+<div style="width:100%;background:#f2f2f3;border-top:1px solid rgba(29,31,32,.16);padding:18px 16px 22px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:19px">{{ pickTitle }}</div>
+<button onClick="{{ closePick }}" style="width:30px;height:30px;display:grid;place-items:center;border:1px solid rgba(29,31,32,.16);background:transparent;color:#1d1f20;cursor:pointer">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+<sc-for list="{{ pickList }}" as="l" hint-placeholder-count="5">
+<button onClick="{{ l.pick }}" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid {{ l.border }};background:{{ l.bg }};padding:10px 12px;cursor:pointer;font-family:'Barlow',sans-serif;color:#1d1f20" style-hover="border-color:#5980a6">
+<span dir="{{ l.dir }}" style="font-size:19px;flex:1">{{ l.native }}</span>
+<span style="font-size:12px;color:rgba(29,31,32,.55)">{{ l.name }} · {{ l.size }}</span>
+<span style="width:16px;color:#416180">{{ l.check }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCamera }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#1d2d3d;z-index:12;display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;color:#f2f2f3">
+<button onClick="{{ back }}" style="width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(242,242,243,.35);background:transparent;color:#f2f2f3;cursor:pointer">
+<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase">Scan · {{ srcName }} → {{ tgtName }}</div>
+<div style="width:32px"></div>
+</div>
+<div style="flex:1;margin:0 16px;border:1px solid rgba(242,242,243,.3);position:relative;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:20px;overflow:hidden">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(242,242,243,.05) 0 8px,transparent 8px 16px)"></div>
+<div style="position:relative;border:1px solid rgba(89,128,166,.9);background:rgba(29,45,61,.7);padding:8px 10px">
+<div style="font-size:12px;color:rgba(242,242,243,.5);margin-bottom:3px">SAFETY HELMET REQUIRED</div>
+<div dir="{{ tgtDir }}" style="font-size:20px;color:#f2f2f3">{{ ocrOne }}</div>
+</div>
+<div style="position:relative;border:1px solid rgba(89,128,166,.9);background:rgba(29,45,61,.7);padding:8px 10px;align-self:flex-start;max-width:80%">
+<div style="font-size:12px;color:rgba(242,242,243,.5);margin-bottom:3px">REPORT TO SITE OFFICE</div>
+<div dir="{{ tgtDir }}" style="font-size:20px;color:#f2f2f3">{{ ocrTwo }}</div>
+</div>
+<div style="position:relative;font-size:11px;color:rgba(242,242,243,.5);margin-top:6px">Text recognition and translation both run on-device. Nothing leaves the phone.</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:center;gap:16px;padding:18px 16px 22px">
+<button onClick="{{ speakOut }}" style="width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(242,242,243,.35);background:transparent;color:#f2f2f3;cursor:pointer">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 5L6 9H3v6h3l5 4z"></path><path d="M15.5 9.5a4 4 0 0 1 0 5"></path></svg>
+</button>
+<button onClick="{{ back }}" style="height:48px;padding:0 26px;border:1px solid #5980a6;background:#5980a6;color:#f2f2f3;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:15px;letter-spacing:.04em">Freeze &amp; hold up</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isOnboard }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:#f2f2f3;z-index:13;display:flex;flex-direction:column;padding:34px 22px 26px">
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#5980a6">First run · no account, no network</div>
+<h1 style="font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:44px;line-height:1;margin:8px 0 6px;letter-spacing:-.02em">Dashlator</h1>
+<p style="margin:0 0 20px;font-size:14px;color:rgba(29,31,32,.65);line-height:1.5">Five languages, 104 MB, already installed. Pick the two you need most — you can change them any time.</p>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,31,32,.5);margin-bottom:8px">I speak</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:18px">
+<sc-for list="{{ obSrc }}" as="l" hint-placeholder-count="5">
+<button onClick="{{ l.pick }}" style="border:1px solid {{ l.border }};background:{{ l.bg }};padding:9px 10px;text-align:left;cursor:pointer;color:#1d1f20;font-family:'Barlow',sans-serif" style-hover="border-color:#5980a6">
+<span dir="{{ l.dir }}" style="display:block;font-size:17px">{{ l.native }}</span>
+<span style="font-size:11px;color:rgba(29,31,32,.55)">{{ l.name }}</span>
+</button>
+</sc-for>
+</div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(29,31,32,.5);margin-bottom:8px">They speak</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+<sc-for list="{{ obTgt }}" as="l" hint-placeholder-count="5">
+<button onClick="{{ l.pick }}" style="border:1px solid {{ l.border }};background:{{ l.bg }};padding:9px 10px;text-align:left;cursor:pointer;color:#1d1f20;font-family:'Barlow',sans-serif" style-hover="border-color:#5980a6">
+<span dir="{{ l.dir }}" style="display:block;font-size:17px">{{ l.native }}</span>
+<span style="font-size:11px;color:rgba(29,31,32,.55)">{{ l.name }}</span>
+</button>
+</sc-for>
+</div>
+<div style="margin-top:auto;padding-top:20px">
+<button onClick="{{ finishOnboard }}" style="width:100%;height:48px;border:1px solid #5980a6;background:#5980a6;color:#f2f2f3;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:16px;letter-spacing:.04em" style-hover="background:#597ea3">Start translating</button>
+<div style="font-size:11px;color:rgba(29,31,32,.5);text-align:center;margin-top:9px">Dashlator requests no permissions except microphone and camera.</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+<div style="font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;color:rgba(29,31,32,.45)">390 × 844 · {{ screenLabel }}</div>
+</div>
+
+<div style="width:250px;flex:none;display:flex;flex-direction:column;gap:22px">
+<div>
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(29,31,32,.55);margin-bottom:10px">Screens</div>
+<div style="display:flex;flex-direction:column;gap:5px">
+<sc-for list="{{ index }}" as="s" hint-placeholder-count="9">
+<button onClick="{{ s.go }}" style="display:flex;align-items:baseline;gap:9px;width:100%;text-align:left;border:1px solid {{ s.border }};background:{{ s.bg }};padding:7px 10px;cursor:pointer;color:#1d1f20;font-family:'Barlow',sans-serif;font-size:13px" style-hover="border-color:#5980a6">
+<span style="font-family:'Barlow Condensed',sans-serif;font-size:11px;color:rgba(29,31,32,.45);width:14px">{{ s.n }}</span>
+<span style="flex:1">{{ s.label }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="border:1px solid rgba(29,31,32,.16);padding:14px">
+<div style="font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(29,31,32,.55);margin-bottom:9px">Next steps</div>
+<ul style="margin:0;padding-left:17px;font-size:12.5px;line-height:1.6;color:rgba(29,31,32,.7)">
+<li>Arabic RTL keyboard and mixed-direction editing pass.</li>
+<li>Large "hold it up" reader mode for the output plate.</li>
+<li>Empty and error states: no TTS voice, no speech recognizer, scan finds nothing.</li>
+<li>Urdu↔Tagalog pivot warning copy.</li>
+<li>Real phrase corpus per audience, sourced not invented.</li>
+</ul>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1160,&quot;height&quot;:1000}}">
+class Component extends DCLogic {
+  state = {
+    screen: 'translate', src: 'en', tgt: 'ar', pi: 0, typed: null,
+    roman: true, saved: [1, 2], pickFor: null, listening: false,
+    cat: 'All', rate: 'Normal', toggles: { roman: true, large: false, autodetect: true },
+    hist: [
+      { pi: 4, src: 'en', tgt: 'ar', when: 'Today 09:22' },
+      { pi: 2, src: 'ur', tgt: 'ar', when: 'Today 08:05' },
+      { pi: 0, src: 'tl', tgt: 'en', when: 'Yesterday' }
+    ],
+    conv: [
+      { mine: false, lang: 'ar', text: 'هل لديك بطاقة العمل؟', tr: 'Do you have your labour card?', trLang: 'en' },
+      { mine: true, lang: 'en', text: 'It is with my employer.', tr: 'إنها مع صاحب العمل.', trLang: 'ar' }
+    ],
+    qi: 0
+  };
+
+  L = [
+    { code: 'en', name: 'English', native: 'English', tts: 'en-US', rtl: false, size: '12 MB', voice: 'Voice installed' },
+    { code: 'hi', name: 'Hindi', native: 'हिन्दी', tts: 'hi-IN', rtl: false, size: '26 MB', voice: 'Voice installed' },
+    { code: 'ar', name: 'Arabic', native: 'العربية', tts: 'ar-SA', rtl: true, size: '24 MB', voice: 'Voice installed' },
+    { code: 'ur', name: 'Urdu', native: 'اردو', tts: 'ur-PK', rtl: true, size: '24 MB', voice: 'Voice installed' },
+    { code: 'tl', name: 'Tagalog', native: 'Tagalog', tts: 'fil-PH', rtl: false, size: '18 MB', voice: 'Voice installed' }
+  ];
+
+  P = [
+    { cat: 'Health', en: 'Where is the hospital?', hi: 'अस्पताल कहाँ है?', ar: 'أين المستشفى؟', ur: 'ہسپتال کہاں ہے؟', tl: 'Nasaan ang ospital?', r: { hi: 'aspataal kahaan hai?', ar: 'ayna al-mustashfa?', ur: 'hospital kahaan hai?' } },
+    { cat: 'Health', en: 'I need help.', hi: 'मुझे मदद चाहिए।', ar: 'أحتاج إلى مساعدة.', ur: 'مجھے مدد چاہیے۔', tl: 'Kailangan ko ng tulong.', r: { hi: 'mujhe madad chaahiye.', ar: "ahtaaju ila musaa'ada.", ur: 'mujhe madad chaahiye.' } },
+    { cat: 'Work', en: 'I have not been paid this month.', hi: 'मुझे इस महीने वेतन नहीं मिला।', ar: 'لم أتقاضَ راتبي هذا الشهر.', ur: 'مجھے اس مہینے تنخواہ نہیں ملی۔', tl: 'Hindi pa ako nabayaran ngayong buwan.', r: { hi: 'mujhe is maheene vetan nahin mila.', ar: 'lam ataqaada raatibi haadha ash-shahr.', ur: 'mujhe is maheene tankhaah nahin mili.' } },
+    { cat: 'Work', en: 'My passport is with my employer.', hi: 'मेरा पासपोर्ट मेरे नियोक्ता के पास है।', ar: 'جواز سفري مع صاحب العمل.', ur: 'میرا پاسپورٹ میرے مالک کے پاس ہے۔', tl: 'Ang pasaporte ko ay nasa amo ko.', r: { hi: 'mera paasport mere niyokta ke paas hai.', ar: "jawaaz safari ma'a saahib al-'amal.", ur: 'mera paasport mere maalik ke paas hai.' } },
+    { cat: 'Market', en: 'How much does this cost?', hi: 'यह कितने का है?', ar: 'كم سعر هذا؟', ur: 'یہ کتنے کا ہے؟', tl: 'Magkano ito?', r: { hi: 'yah kitne ka hai?', ar: "kam si'r haadha?", ur: 'yeh kitne ka hai?' } },
+    { cat: 'Basics', en: 'Thank you.', hi: 'धन्यवाद।', ar: 'شكراً.', ur: 'شکریہ۔', tl: 'Salamat.', r: { hi: 'dhanyavaad.', ar: 'shukran.', ur: 'shukriya.' } },
+    { cat: 'Basics', en: 'I do not understand.', hi: 'मैं समझ नहीं पाया।', ar: 'لا أفهم.', ur: 'مجھے سمجھ نہیں آیا۔', tl: 'Hindi ko maintindihan.', r: { hi: 'main samajh nahin paaya.', ar: 'laa afham.', ur: 'mujhe samajh nahin aaya.' } }
+  ];
+
+  QUEUE = [
+    { mine: true, lang: 'en', text: 'I have not been paid this month.', tr: 'لم أتقاضَ راتبي هذا الشهر.', trLang: 'ar' },
+    { mine: false, lang: 'ar', text: 'سأتحقق مع المحاسب غداً.', tr: 'I will check with the accountant tomorrow.', trLang: 'en' },
+    { mine: true, lang: 'en', text: 'Please write that down for me.', tr: 'من فضلك اكتب ذلك لي.', trLang: 'ar' }
+  ];
+
+  lang(c) { return this.L.find(l => l.code === c) || this.L[0]; }
+  dir(c) { return this.lang(c).rtl ? 'rtl' : 'ltr'; }
+
+  speak(text, code) {
+    try {
+      const s = window.speechSynthesis;
+      if (!s) return;
+      s.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = this.lang(code).tts;
+      u.rate = this.state.rate === 'Slow' ? 0.7 : this.state.rate === 'Fast' ? 1.25 : 1;
+      s.speak(u);
+    } catch (e) { /* no engine */ }
+  }
+
+  go(screen) { this.setState({ screen, listening: false, pickFor: null }); }
+
+  choose(i) {
+    const h = { pi: i, src: this.state.src, tgt: this.state.tgt, when: 'Just now' };
+    this.setState({ pi: i, typed: null, screen: 'translate', listening: false, hist: [h, ...this.state.hist].slice(0, 8) });
+  }
+
+  onType(e) {
+    const v = e.target.value;
+    const src = this.state.src;
+    const norm = s => (s || '').toLowerCase().replace(/[.?!،؛]/g, '').trim();
+    const t = norm(v);
+    let pi = -1;
+    if (t.length > 2) pi = this.P.findIndex(p => norm(p[src]).indexOf(t) === 0);
+    this.setState(pi >= 0 ? { typed: v, pi } : { typed: v });
+  }
+
+  toggleSaveIdx(i) {
+    const s = this.state.saved;
+    this.setState({ saved: s.indexOf(i) >= 0 ? s.filter(x => x !== i) : [i, ...s] });
+  }
+
+  renderVals() {
+    const st = this.state, src = st.src, tgt = st.tgt;
+    const P = this.P, cur = P[st.pi];
+    const srcL = this.lang(src), tgtL = this.lang(tgt);
+    const input = st.typed === null ? cur[src] : st.typed;
+    const norm = s => (s || '').toLowerCase().replace(/[.?!،؛]/g, '').trim();
+    const matched = st.typed === null || (norm(input).length > 2 && norm(cur[src]).indexOf(norm(input)) === 0);
+    const out = matched ? cur[tgt] : '';
+    const roman = cur.r[tgt];
+    const on = '#5980a6', bg = '#f2f2f3', ink = '#1d1f20';
+    const chipBg = i => (i === st.pi && st.typed === null ? 'rgba(89,128,166,.16)' : 'transparent');
+
+    const langRow = (which) => this.L.map(l => ({
+      native: l.native, name: l.name, size: l.size, dir: l.rtl ? 'rtl' : 'ltr',
+      check: (which === 'src' ? src : tgt) === l.code ? '✓' : '',
+      border: (which === 'src' ? src : tgt) === l.code ? on : 'rgba(29,31,32,.16)',
+      bg: (which === 'src' ? src : tgt) === l.code ? 'rgba(89,128,166,.12)' : 'transparent',
+      pick: () => {
+        if (which === 'src') this.setState({ src: l.code, tgt: tgt === l.code ? src : tgt, typed: null, pickFor: null });
+        else this.setState({ tgt: l.code, src: src === l.code ? tgt : src, typed: null, pickFor: null });
+      }
+    }));
+
+    const icon = d => '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">' + d + '</svg>';
+    const TABS = [
+      { id: 'translate', label: 'Translate', d: '<path d="M3 6h9M7.5 6v1.5c0 3-2 5.5-4.5 6.5M8 12c1.4 2 3.4 3 5 3.5"/><path d="M13 20l4.2-10L21.5 20M15 16.5h5"/>' },
+      { id: 'conversation', label: 'Talk', d: '<path d="M4 5h11v8H8l-4 3z"/><path d="M9 10h11v8l-4-3h-3"/>' },
+      { id: 'phrasebook', label: 'Phrases', d: '<path d="M12 4l2.5 5.2 5.5.8-4 3.9.9 5.6L12 16.9 7.1 19.5l.9-5.6-4-3.9 5.5-.8z"/>' },
+      { id: 'packs', label: 'Packs', d: '<path d="M12 3v11M7.5 10L12 14.5 16.5 10"/><path d="M4 18h16v3H4z"/>' }
+    ];
+
+    const SCREENS = [
+      ['onboarding', 'Onboarding'], ['translate', 'Text translate'], ['voice', 'Voice input'],
+      ['conversation', 'Conversation'], ['camera', 'Camera scan'], ['phrasebook', 'Phrasebook'],
+      ['packs', 'Language packs'], ['history', 'History'], ['settings', 'Settings']
+    ];
+    const active = st.listening ? 'voice' : st.screen;
+
+    const cats = ['All', 'Basics', 'Health', 'Work', 'Market'];
+    const listIdx = st.cat === 'All' ? P.map((p, i) => i) : P.map((p, i) => i).filter(i => P[i].cat === st.cat);
+
+    const TG = [
+      { key: 'roman', label: 'Show romanization', note: 'Latin reading under Devanagari and Arabic' },
+      { key: 'large', label: 'Large output text', note: 'For holding the phone out to someone' },
+      { key: 'autodetect', label: 'Detect spoken language', note: 'Picks between your two chosen packs' }
+    ];
+
+    return {
+      isTranslate: active === 'translate', isConv: active === 'conversation', isPhrase: active === 'phrasebook',
+      isPacks: active === 'packs', isHistory: active === 'history', isSettings: active === 'settings',
+      isCamera: active === 'camera', isOnboard: active === 'onboarding', listening: st.listening,
+      picking: !!st.pickFor,
+      screenLabel: (SCREENS.find(s => s[0] === active) || ['', ''])[1],
+
+      srcName: srcL.name, tgtName: tgtL.name, srcDir: this.dir(src), tgtDir: this.dir(tgt),
+      inputText: input, outText: out, outRoman: roman,
+      showRoman: !!(out && roman && st.toggles.roman && st.roman),
+      noMatch: !matched, latency: matched ? '38 ms · offline' : '',
+      speakLabel: 'Play aloud',
+      romanBg: st.roman ? 'rgba(89,128,166,.18)' : 'transparent',
+      romanFg: st.roman ? '#416180' : 'rgba(29,31,32,.55)',
+      starFg: st.saved.indexOf(st.pi) >= 0 ? on : 'rgba(29,31,32,.5)',
+      starFill: st.saved.indexOf(st.pi) >= 0 ? on : 'none',
+      heardText: cur[src],
+      ocrOne: st.pi === 0 ? cur[tgt] : (tgt === 'ar' ? 'خوذة السلامة مطلوبة' : tgt === 'hi' ? 'सुरक्षा हेलमेट आवश्यक है' : tgt === 'ur' ? 'حفاظتی ہیلمٹ لازمی ہے' : tgt === 'tl' ? 'Kailangan ang helmet' : 'Safety helmet required'),
+      ocrTwo: tgt === 'ar' ? 'راجع مكتب الموقع' : tgt === 'hi' ? 'साइट ऑफिस में रिपोर्ट करें' : tgt === 'ur' ? 'سائٹ آفس میں رپورٹ کریں' : tgt === 'tl' ? 'Magpunta sa site office' : 'Report to site office',
+      convPair: srcL.name + ' ↔ ' + tgtL.name,
+
+      pickSrc: () => this.setState({ pickFor: 'src' }),
+      pickTgt: () => this.setState({ pickFor: 'tgt' }),
+      closePick: () => this.setState({ pickFor: null }),
+      pickTitle: st.pickFor === 'src' ? 'I speak' : 'They read',
+      pickList: langRow(st.pickFor === 'src' ? 'src' : 'tgt'),
+      obSrc: langRow('src'), obTgt: langRow('tgt'),
+
+      swap: () => this.setState({ src: tgt, tgt: src, typed: null }),
+      clear: () => this.setState({ typed: '' }),
+      onType: e => this.onType(e),
+      toggleRoman: () => this.setState({ roman: !st.roman }),
+      toggleSave: () => this.toggleSaveIdx(st.pi),
+      speakInput: () => this.speak(input, src),
+      speakOut: () => out && this.speak(out, tgt),
+      startVoice: () => this.setState({ listening: true }),
+      cancelVoice: () => this.setState({ listening: false }),
+      stopVoice: () => this.setState({ listening: false, typed: null }),
+      goCamera: () => this.go('camera'),
+      goHistory: () => this.go('history'),
+      goSettings: () => this.go('settings'),
+      goOnboard: () => this.go('onboarding'),
+      finishOnboard: () => this.go('translate'),
+      back: () => this.go('translate'),
+
+      chips: P.map((p, i) => ({
+        label: p[src], bg: chipBg(i),
+        fg: i === st.pi && st.typed === null ? '#416180' : ink,
+        pick: () => this.choose(i)
+      })),
+
+      cats: cats.map(c => ({
+        label: c, bg: st.cat === c ? 'rgba(89,128,166,.18)' : 'transparent',
+        fg: st.cat === c ? '#416180' : ink, pick: () => this.setState({ cat: c })
+      })),
+
+      phraseList: listIdx.map(i => ({
+        src: P[i][src], out: P[i][tgt], roman: P[i].r[tgt] || '',
+        dir: this.dir(tgt),
+        starFg: st.saved.indexOf(i) >= 0 ? on : 'rgba(29,31,32,.35)',
+        starFill: st.saved.indexOf(i) >= 0 ? on : 'none',
+        star: () => this.toggleSaveIdx(i),
+        speak: () => this.speak(P[i][tgt], tgt)
+      })),
+
+      packs: this.L.map(l => ({
+        name: l.native + ' · ' + l.name, meta: l.voice + ' · text + speech',
+        size: l.size, tag: 'Bundled',
+        tagBg: 'rgba(89,128,166,.16)', tagFg: '#2c455d'
+      })),
+
+      histList: st.hist.map(h => ({
+        pair: this.lang(h.src).name + ' → ' + this.lang(h.tgt).name, when: h.when,
+        src: P[h.pi][h.src], out: P[h.pi][h.tgt], dir: this.dir(h.tgt),
+        open: () => this.setState({ pi: h.pi, src: h.src, tgt: h.tgt, typed: null, screen: 'translate' })
+      })),
+
+      toggles: TG.map(t => {
+        const v = st.toggles[t.key];
+        return {
+          label: t.label, note: t.note,
+          bg: v ? on : 'transparent', border: v ? on : 'rgba(29,31,32,.28)',
+          knob: v ? '22px' : '2px', knobBg: v ? bg : 'rgba(29,31,32,.45)',
+          toggle: () => this.setState({ toggles: Object.assign({}, st.toggles, { [t.key]: !v }) })
+        };
+      }),
+
+      rates: ['Slow', 'Normal', 'Fast'].map(r => ({
+        label: r, bg: st.rate === r ? on : 'transparent',
+        fg: st.rate === r ? bg : ink, pick: () => this.setState({ rate: r })
+      })),
+
+      convList: st.conv.map(t => ({
+        who: t.mine ? this.lang(t.lang).name + ' · you' : this.lang(t.lang).name,
+        text: t.text, tr: t.tr, dir: this.dir(t.lang), trDir: this.dir(t.trLang),
+        align: t.mine ? 'flex-end' : 'flex-start',
+        bg: t.mine ? 'rgba(89,128,166,.09)' : 'transparent',
+        border: t.mine ? 'rgba(89,128,166,.5)' : 'rgba(29,31,32,.16)',
+        speak: () => this.speak(t.text, t.lang)
+      })),
+      turnMine: () => this.nextTurn(true),
+      turnTheirs: () => this.nextTurn(false),
+
+      tabs: TABS.map(t => ({
+        label: t.label, icon: { __html: icon(t.d) },
+        go: () => this.go(t.id),
+        mark: active === t.id ? on : 'transparent',
+        fg: active === t.id ? '#416180' : 'rgba(29,31,32,.55)'
+      })),
+
+      index: SCREENS.map((s, i) => ({
+        n: String(i + 1).padStart(2, '0'), label: s[1],
+        border: active === s[0] ? on : 'rgba(29,31,32,.16)',
+        bg: active === s[0] ? 'rgba(89,128,166,.12)' : 'transparent',
+        go: () => (s[0] === 'voice' ? this.setState({ screen: 'translate', listening: true, pickFor: null }) : this.go(s[0]))
+      }))
+    };
+  }
+
+  nextTurn(mine) {
+    const q = this.QUEUE[this.state.qi % this.QUEUE.length];
+    const turn = Object.assign({}, q, { mine });
+    this.speak(turn.tr, turn.trLang);
+    this.setState({ conv: [...this.state.conv, turn], qi: this.state.qi + 1 });
+  }
+}
+</script>
+</body>
+</html>
