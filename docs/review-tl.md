@@ -1,36 +1,17 @@
 # Tagalog review
 
-**Outcome: reviewed and confirmed as written, August 2026, by a Tagalog speaker
-(the repo owner).** No corrections were needed — including the eight lines below
-that I had flagged as doubtful, which are marked ⚠ and were confirmed as-is.
+**Reviewed and confirmed as written, August 2026, by a Tagalog speaker.** No
+corrections needed, including the eight lines marked ⚠ that the author flagged
+as doubtful.
 
-**On register: *po* is optional.** Both forms are natural Tagalog, so the mixed
-usage across the set is fine and no change was made. Do not "fix" it later for
-consistency's sake — that was asked and answered.
+- ***po* is optional.** Mixed usage across the set is fine. Do not "fix" it.
+- **Machine fallback: approved.** OPUS-MT's Tagalog (bottom of this file) is odd
+  in places but not misleading, so Tagalog free text may be machine translated,
+  labelled as such, with curated phrases still answering first. The same model
+  family is **not** sanctioned for Urdu, where it inverts a wage complaint.
 
-**On the machine fallback: judged fine.** The reviewer looked at the OPUS-MT
-output at the bottom of this file and found it usable as a fallback — odd in
-places, but not misleading. Tagalog free text may therefore be machine
-translated, *labelled as machine output*, with the curated phrases still
-answering first. This makes Tagalog the only one of the four with a sanctioned
-fallback; the same model family is explicitly **not** sanctioned for Urdu, where
-it inverts a wage complaint into a confession.
-
-Both questions raised by this sheet are now answered. Nothing here is open.
-
-The 40 phrases Dashlator ships, in the Tagalog written for it.
-
-**If this is re-reviewed later:** anything wrong or unnatural, write the fix on
-the `fix:` line, and copy this file's shape for the other languages — Hindi,
-Arabic and Urdu are still unreviewed. The ⚠ marks are the lines the author was
-least confident about, which is where a review is worth starting.
-
-Two things worth deciding as you go, because they run across the whole set:
-
-- ~~**Register.** I was inconsistent about *po*.~~ **Answered: *po* is optional.**
-  The mixed usage stands.
-- **Loanwords.** I kept English where it is what people actually say
-  ("recruitment agent", "ID", "allergic"). Say if that reads wrong.
+Hindi, Arabic and Urdu are still unreviewed — copy this file's shape for them.
+The `fix:` lines below are for a future re-review.
 
 ---
 
