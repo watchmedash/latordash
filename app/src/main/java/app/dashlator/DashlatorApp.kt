@@ -1,0 +1,157 @@
+package app.dashlator
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import app.dashlator.speech.rememberSpeaker
+import app.dashlator.ui.DashColors
+import app.dashlator.ui.components.LanguagePickerSheet
+import app.dashlator.ui.components.ListeningSheet
+import app.dashlator.ui.components.StatusRow
+import app.dashlator.ui.components.TabBar
+import app.dashlator.ui.screens.CameraScanScreen
+import app.dashlator.ui.screens.ConversationScreen
+import app.dashlator.ui.screens.HistoryScreen
+import app.dashlator.ui.screens.OnboardingScreen
+import app.dashlator.ui.screens.PacksScreen
+import app.dashlator.ui.screens.PhrasebookScreen
+import app.dashlator.ui.screens.SettingsScreen
+import app.dashlator.ui.screens.TranslateScreen
+
+/**
+ * The whole app: status row, the screen, the tab bar, and the overlays that
+ * cover all three.
+ *
+ * The canvas stacks the voice sheet, the language sheet, the camera view and
+ * onboarding on top of the phone frame rather than routing to them, and this
+ * keeps that: overlays are drawn over the shell, not instead of it.
+ */
+@Composable
+fun DashlatorApp(
+    startOnboarding: Boolean,
+    onOnboardingComplete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val store = remember {
+        DashlatorStore(if (startOnboarding) Screen.Onboarding else Screen.Translate)
+    }
+    var onboarded by remember { mutableStateOf(!startOnboarding) }
+
+    val speaker = rememberSpeaker()
+    val speak: (String, String) -> Unit = { text, code ->
+        speaker.speak(text, code, store.rate.multiplier)
+    }
+
+    // System back mirrors the way the canvas dismisses things: overlays first,
+    // then pushed screens, then secondary tabs. On Translate, back leaves.
+    val canGoBack = store.listening ||
+        store.pickFor != null ||
+        store.screen != Screen.Translate && (store.screen != Screen.Onboarding || onboarded)
+
+    BackHandler(enabled = canGoBack) {
+        when {
+            store.listening -> store.cancelListening()
+            store.pickFor != null -> store.closePicker()
+            else -> store.go(Screen.Translate)
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(DashColors.Bg),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .displayCutoutPadding()
+                // Drawing edge to edge means the keyboard does not resize the
+                // window for us; this lifts the shell above it so the output
+                // plate stays reachable while typing.
+                .imePadding(),
+        ) {
+            StatusRow()
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) {
+                when (store.screen) {
+                    Screen.Translate -> Scrollable {
+                        TranslateScreen(store = store, speak = speak)
+                    }
+                    // Manages its own scrolling: the transcript scrolls, the
+                    // turn buttons stay pinned.
+                    Screen.Conversation -> ConversationScreen(store = store, speak = speak)
+                    Screen.Phrasebook -> Scrollable {
+                        PhrasebookScreen(store = store, speak = speak)
+                    }
+                    Screen.Packs -> Scrollable {
+                        PacksScreen(speaker = speaker)
+                    }
+                    Screen.History -> Scrollable {
+                        HistoryScreen(store = store)
+                    }
+                    Screen.Settings -> Scrollable {
+                        SettingsScreen(store = store)
+                    }
+                    // Both are full-bleed overlays, drawn below.
+                    Screen.Camera, Screen.Onboarding -> Unit
+                }
+            }
+
+            TabBar(active = store.activeTab, onSelect = store::go)
+        }
+
+        if (store.listening) {
+            ListeningSheet(store = store)
+        }
+
+        store.pickFor?.let { which ->
+            LanguagePickerSheet(store = store, which = which)
+        }
+
+        // Both cover the shell entirely, status row and tab bar included, and
+        // handle their own insets so their fields reach the screen edge.
+        if (store.screen == Screen.Camera) {
+            CameraScanScreen(store = store, speak = speak)
+        }
+
+        if (store.screen == Screen.Onboarding) {
+            OnboardingScreen(
+                store = store,
+                onDone = {
+                    onboarded = true
+                    onOnboardingComplete()
+                    store.go(Screen.Translate)
+                },
+            )
+        }
+    }
+}
+
+/** The scroll container the canvas gives its content area. */
+@Composable
+private fun Scrollable(content: @Composable () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+    ) {
+        content()
+    }
+}
