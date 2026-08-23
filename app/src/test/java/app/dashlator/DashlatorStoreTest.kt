@@ -302,6 +302,26 @@ class DashlatorStoreTest {
         assertNull(s.reader)
     }
 
+    /* -------------------------------------------------------------- exit */
+
+    @Test
+    fun `leaving asks first`() {
+        val s = store()
+        assertFalse(s.confirmingExit)
+        s.askExit()
+        assertTrue(s.confirmingExit)
+        s.cancelExit()
+        assertFalse(s.confirmingExit)
+    }
+
+    @Test
+    fun `navigating dismisses the exit question`() {
+        val s = store()
+        s.askExit()
+        s.go(Screen.Packs)
+        assertFalse(s.confirmingExit)
+    }
+
     /* ------------------------------------------------------------ sheets */
 
     @Test

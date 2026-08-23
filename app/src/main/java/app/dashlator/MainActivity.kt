@@ -39,6 +39,8 @@ class MainActivity : ComponentActivity() {
                 onOnboardingComplete = {
                     prefs.edit().putBoolean(KEY_ONBOARDED, true).apply()
                 },
+                // Confirmed from the sheet, never straight from the back press.
+                onExit = { finish() },
             )
         }
     }

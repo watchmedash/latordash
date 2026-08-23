@@ -154,6 +154,69 @@ fun ListeningSheet(
 }
 
 /**
+ * "Leave Dashlator?"
+ *
+ * Back on the home screen used to leave the app outright. Nothing here is
+ * persisted — history, the conversation and every starred phrase are in memory
+ * — so a mis-swipe at the bottom of the screen threw all of it away silently.
+ * The sheet says what is lost rather than just asking twice.
+ */
+@Composable
+fun ExitConfirmSheet(
+    store: DashlatorStore,
+    onLeave: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BottomSheet(
+        modifier = modifier,
+        padding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            DashText(
+                text = "Leave Dashlator?".uppercase(),
+                style = kicker(size = 10f, color = DashColors.AccentDeep, tracking = .14f),
+            )
+
+            DashText(
+                text = "This session is not saved anywhere — your history, the conversation " +
+                    "and any starred phrases are cleared when the app closes. The language " +
+                    "packs stay installed.",
+                style = body(13f, DashColors.Ink65, lineHeight = 13f * 1.55f),
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                DashSurface(
+                    modifier = Modifier
+                        .weight(2f)
+                        .height(42.dp),
+                    onClick = { store.cancelExit() },
+                    border = DashColors.Line,
+                    hoverBackground = DashColors.Hover,
+                    pressBackground = DashColors.SelectTint,
+                    contentAlignment = Alignment.Center,
+                ) {
+                    DashText(text = "Stay", style = buttonLabel(14f, DashColors.Ink))
+                }
+                PrimaryButton(
+                    label = "Leave",
+                    onClick = onLeave,
+                    modifier = Modifier.weight(1f),
+                    height = 42.dp,
+                    tracking = null,
+                )
+            }
+        }
+    }
+}
+
+/**
  * What the voice sheet is when the device cannot listen.
  *
  * Same sheet, same place, no meter: a struck-through microphone, the reason,

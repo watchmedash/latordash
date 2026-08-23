@@ -126,6 +126,17 @@ class DashlatorStore(initialScreen: Screen) {
     var reader by mutableStateOf<ReaderPayload?>(null)
         private set
 
+    /**
+     * Whether the "leave Dashlator?" sheet is up.
+     *
+     * Back on the home screen would otherwise drop straight out of the app, and
+     * this one has something to lose: history, the conversation and every
+     * starred phrase live in memory only, so leaving clears them. Worth one tap
+     * of confirmation.
+     */
+    var confirmingExit by mutableStateOf(false)
+        private set
+
     private var queueIndex = 0
     private var scanRun = 0
     private var readerReturn = Screen.Translate
@@ -216,6 +227,7 @@ class DashlatorStore(initialScreen: Screen) {
     /* ------------------------------------------------------------ actions */
 
     fun go(destination: Screen) {
+        confirmingExit = false
         if (destination != Screen.Reader) reader = null
         // Every arrival at the camera is a fresh look at the frame.
         if (destination == Screen.Camera) {
@@ -363,6 +375,16 @@ class DashlatorStore(initialScreen: Screen) {
         tgt = entry.tgt
         typed = null
         screen = Screen.Translate
+    }
+
+    /* --------------------------------------------------------------- exit */
+
+    fun askExit() {
+        confirmingExit = true
+    }
+
+    fun cancelExit() {
+        confirmingExit = false
     }
 
     /* ------------------------------------------------------------- speech */

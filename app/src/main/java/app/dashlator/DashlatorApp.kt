@@ -21,6 +21,7 @@ import app.dashlator.speech.rememberRecognitionAvailable
 import app.dashlator.speech.rememberSpeaker
 import app.dashlator.ui.DashColors
 import app.dashlator.ui.components.LanguagePickerSheet
+import app.dashlator.ui.components.ExitConfirmSheet
 import app.dashlator.ui.components.ListeningSheet
 import app.dashlator.ui.components.StatusRow
 import app.dashlator.ui.components.TabBar
@@ -46,6 +47,7 @@ import app.dashlator.ui.screens.TranslateScreen
 fun DashlatorApp(
     startOnboarding: Boolean,
     onOnboardingComplete: () -> Unit,
+    onExit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val store = remember {
@@ -62,11 +64,11 @@ fun DashlatorApp(
         store.reportSpeech(speaker.speak(text, code, store.rate.multiplier), code)
     }
 
-    // System back mirrors the way the canvas dismisses things: overlays first,
-    // then pushed screens, then secondary tabs. On Translate, back leaves.
-    val canGoBack = store.listening ||
-        store.pickFor != null ||
-        store.screen != Screen.Translate && (store.screen != Screen.Onboarding || onboarded)
+    // System back unwinds one layer at a time: overlays, then pushed screens,
+    // then secondary tabs, then home. At home it asks before leaving, because
+    // nothing here is persisted and an accidental back throws the session away.
+    // Onboarding is the one place back does nothing — there is no app behind it.
+    val onboardingUp = store.screen == Screen.Onboarding && !onboarded
 
     // Every overlay in this app covers the shell completely, but covering it
     // visually is not covering it for a screen reader: without this the tab bar
@@ -75,17 +77,23 @@ fun DashlatorApp(
     // while nothing is over it.
     val overlayUp = store.listening ||
         store.pickFor != null ||
+        store.confirmingExit ||
         store.screen == Screen.Camera ||
         store.screen == Screen.Reader ||
         store.screen == Screen.Onboarding
 
-    BackHandler(enabled = canGoBack) {
+    BackHandler(enabled = true) {
         when {
+            // Onboarding cannot go "back" to anything, but trapping someone in
+            // it is worse than leaving, so it asks the same question.
+            onboardingUp -> store.askExit()
+            store.confirmingExit -> store.cancelExit()
             store.listening -> store.cancelListening()
             store.pickFor != null -> store.closePicker()
             // Reader mode was opened from somewhere, and back goes there.
             store.screen == Screen.Reader -> store.closeReader()
-            else -> store.go(Screen.Translate)
+            store.screen != Screen.Translate -> store.go(Screen.Translate)
+            else -> store.askExit()
         }
     }
 
@@ -165,6 +173,12 @@ fun DashlatorApp(
                     store.go(Screen.Translate)
                 },
             )
+        }
+
+        // Last, so it covers everything else — including onboarding, which is
+        // itself full-bleed and would otherwise hide the question.
+        if (store.confirmingExit) {
+            ExitConfirmSheet(store = store, onLeave = onExit)
         }
     }
 }

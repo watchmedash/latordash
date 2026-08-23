@@ -145,6 +145,16 @@ Tagalog is reviewed by a speaker; Hindi, Arabic and Urdu are self-reviewed only.
   layout node.
 - Draw modifiers see the node size *after* layout modifiers to their right — that's
   how `topRule`/`background` cover padded regions. Order matters.
+- **Back is handled at one place and always enabled** (`DashlatorApp`). It unwinds
+  overlay → pushed screen → tab → home, and at home opens the exit sheet rather
+  than leaving: nothing here is persisted. Onboarding asks too, so it can't trap
+  anyone. The exit sheet is drawn **last** in the Box, or onboarding covers it.
+- **The launcher icon's foreground is paper on accent**, and Android 12+ draws that
+  foreground on `windowSplashScreenBackground` — ignoring the icon's own
+  background. `values-v31/themes.xml` sets that to the accent; without it the
+  splash is a blank paper screen. Icon content also has to stay within ~radius 10
+  of the 24-unit icon space centre, or the circular mask clips it (measured: marks
+  at (4,4) came back as half a plus).
 - Two Settings switches differ on purpose: "Large output text" is wired to the
   output plate's type size; "Detect spoken language" holds a preference nothing
   reads yet, and its note says so.

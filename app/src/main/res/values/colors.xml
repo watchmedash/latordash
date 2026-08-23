@@ -2,5 +2,10 @@
 <resources>
     <!-- Industry design system ground. Mirrors DashColors.Bg in Tokens.kt. -->
     <color name="dashlator_bg">#F2F2F3</color>
-    <color name="ic_launcher_background">#F2F2F3</color>
+    <!--
+      The launcher ground is the accent, not the paper: an icon sits on someone
+      else's wallpaper, where a near-white square disappears. Inside the app the
+      accent is the one filled object, so this is still the design's own logic.
+    -->
+    <color name="ic_launcher_background">#5980A6</color>
 </resources>

@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The swap glyph from the translate pair bar, drawn in the steel accent on the
-  paper ground. 24-unit design space scaled 3x into the 108-unit adaptive
-  viewport so it lands inside the 72-unit safe zone.
+  The launcher mark: the pair bar's swap glyph in paper on the steel accent,
+  with the diagonal pair of registration marks that make this design system
+  recognisable.
+
+  Drawn in the canvas's 24-unit icon space, scaled 3x into the 108 adaptive
+  viewport (so icon space maps to 18..90).
+
+  CLEARANCE. The 72-unit "safe zone" is a square, but the launcher masks it to a
+  circle, so anything near a corner of that square is cut. Measured on a device,
+  marks at icon-space (4,4) came back as half a plus. Everything here stays
+  within radius 10 of the icon-space centre (12,12) — 30 units in the viewport,
+  comfortably inside the mask on every shape.
+
+  Strokes are heavier than in-app (1.9 against 1.5) because a launcher icon is
+  read at 48dp on someone else's wallpaper, but not so heavy that it stops
+  looking like a line drawing.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -14,13 +27,33 @@
         android:scaleY="3"
         android:translateX="18"
         android:translateY="18">
+
+        <!-- Swap arrows: out to the right, back to the left. -->
         <path
-            android:pathData="M4,8h13l-3.5,-3.5"
-            android:strokeColor="#5980A6"
-            android:strokeWidth="1.5" />
+            android:pathData="M4.6,10h13.4l-3.4,-3.4"
+            android:strokeColor="#F2F2F3"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="butt"
+            android:strokeLineJoin="miter" />
         <path
-            android:pathData="M20,16H7l3.5,3.5"
-            android:strokeColor="#5980A6"
-            android:strokeWidth="1.5" />
+            android:pathData="M19.4,15h-13.4l3.4,3.4"
+            android:strokeColor="#F2F2F3"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="butt"
+            android:strokeLineJoin="miter" />
+
+        <!-- Registration marks, the diagonal pair, well inside the mask. -->
+        <path
+            android:pathData="M6.6,4.9v3.2M5,6.5h3.2"
+            android:strokeColor="#F2F2F3"
+            android:strokeWidth="1"
+            android:strokeAlpha="0.7"
+            android:strokeLineCap="butt" />
+        <path
+            android:pathData="M17.4,16.9v3.2M15.8,18.5h3.2"
+            android:strokeColor="#F2F2F3"
+            android:strokeWidth="1"
+            android:strokeAlpha="0.7"
+            android:strokeLineCap="butt" />
     </group>
 </vector>

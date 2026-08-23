@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Android 12+ draws its own splash: the launcher icon's *foreground* layer on
+      windowSplashScreenBackground, ignoring the icon's own background. The
+      foreground is paper-coloured, so on the app's paper window background it
+      would be invisible — a blank screen for the first half second.
+
+      Setting the splash ground to the accent restores what the launcher icon
+      shows: paper mark on steel.
+    -->
+    <style name="Theme.Dashlator" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/dashlator_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_launcher_background</item>
+    </style>
+</resources>
