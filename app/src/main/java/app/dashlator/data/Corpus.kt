@@ -105,12 +105,21 @@ object Corpus {
      *   ILO's own list of abusive practices, and they are why "I have not been
      *   paid for three months" belongs in a phrasebook next to "Thank you".
      *   https://www.ilo.org/ilo-helpdesk-questions-and-answers-business-and-labour-migration
-     * - **The translations are authored for this build and have not been
-     *   reviewed by native speakers.** They are careful, not certified. Before
-     *   this ships to anyone relying on it in a hospital or a labour office,
-     *   each language wants a native reviewer, and the romanizations want one
-     *   too — they are a pronunciation aid for someone reading aloud, not a
-     *   transliteration standard.
+     * - **Review status differs by language, and that is the thing to check
+     *   before trusting a line.**
+     *
+     *   | Language | Status |
+     *   | --- | --- |
+     *   | Tagalog | Reviewed by a Tagalog speaker, August 2026. |
+     *   | English | Source language. |
+     *   | Hindi, Arabic, Urdu | Authored for this build, **not yet reviewed**. |
+     *
+     *   The unreviewed three are careful, not certified. Each wants a native
+     *   reviewer before anyone relies on it in a hospital or a labour office,
+     *   and the romanizations want one too — they are a pronunciation aid for
+     *   someone reading aloud, not a transliteration standard.
+     *   `docs/review-tl.md` is the form the Tagalog review used; copy it per
+     *   language.
      *
      * Nothing above this file knows where the strings come from: swapping this
      * for a reviewed corpus, or for an on-device model, changes no UI.

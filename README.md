@@ -95,12 +95,14 @@ wages, hours beyond contract, passport confiscation, recruitment fees charged to
 the worker. That is why "I have not been paid for three months" sits next to
 "Thank you", and why "The door is locked from the outside" is in there at all.
 
-**The translations are authored for this build and have not been reviewed by
-native speakers.** They are careful, not certified. Each language wants a native
-reviewer before anyone leans on this in a hospital or a labour office — and the
-romanizations want one too; they are a pronunciation aid for reading aloud, not
-a transliteration standard. That review is the one piece of this that cannot be
-done in code.
+**Review status is per language, and it is the thing to check before trusting a
+line.** Tagalog was reviewed by a Tagalog speaker in August 2026 and confirmed as
+written. Hindi, Arabic and Urdu are authored for this build and **not yet
+reviewed** — careful, not certified. Each wants a native reviewer before anyone
+leans on this in a hospital or a labour office, and the romanizations want one
+too; they are a pronunciation aid for reading aloud, not a transliteration
+standard. `docs/review-tl.md` is the form that review took — copy it per
+language. This is the one piece of the app that cannot be done in code.
 
 ## Decisions worth knowing about
 

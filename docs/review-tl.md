@@ -1,12 +1,20 @@
 # Tagalog review
 
-The 40 phrases Dashlator ships, in the Tagalog I wrote for it. **None of it has
-been checked by a Tagalog speaker** — that is what this file is for.
+**Outcome: reviewed and confirmed as written, August 2026, by a Tagalog speaker
+(the repo owner).** No corrections were needed — including the eight lines below
+that I had flagged as doubtful, which are marked ⚠ and were confirmed as-is.
 
-**How to use it:** anything wrong or unnatural, write the fix on the `fix:` line.
-Leave it blank if the line is fine. You do not have to do all forty in one go —
-the ones marked ⚠ are where I am least confident, so start there if you want the
-quickest win.
+Two questions raised in the original sheet were not settled and are still open,
+kept at the bottom of this file: whether *po* should be consistent across the
+whole set, and whether the machine translations are usable as a free-text
+fallback. Neither blocks the corpus — the shipping lines are confirmed.
+
+The 40 phrases Dashlator ships, in the Tagalog written for it.
+
+**If this is re-reviewed later:** anything wrong or unnatural, write the fix on
+the `fix:` line, and copy this file's shape for the other languages — Hindi,
+Arabic and Urdu are still unreviewed. The ⚠ marks are the lines the author was
+least confident about, which is where a review is worth starting.
 
 Two things worth deciding as you go, because they run across the whole set:
 
