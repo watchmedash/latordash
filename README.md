@@ -97,12 +97,22 @@ the worker. That is why "I have not been paid for three months" sits next to
 
 **Review status is per language, and it is the thing to check before trusting a
 line.** Tagalog was reviewed by a Tagalog speaker in August 2026 and confirmed as
-written. Hindi, Arabic and Urdu are authored for this build and **not yet
-reviewed** — careful, not certified. Each wants a native reviewer before anyone
-leans on this in a hospital or a labour office, and the romanizations want one
-too; they are a pronunciation aid for reading aloud, not a transliteration
-standard. `docs/review-tl.md` is the form that review took — copy it per
-language. This is the one piece of the app that cannot be done in code.
+written. Hindi, Arabic and Urdu have had a self-review pass but **no native
+reviewer** — careful, not certified.
+
+That pass found one thing worth repeating here. Hindi and Urdu inflect the verb
+for the speaker's gender, and every first-person line had been written in the
+masculine — so a woman holding the phone up was made to speak as a man. Given how
+many of the people this app is for are women in domestic work, that was a real
+defect, and it is fixed: those lines now use constructions that do not inflect
+for the speaker. It also found that unvocalised Arabic أصبت can be read as either
+"I was injured" or "you were right", which is not a thing to leave on a screen
+held up to a stranger.
+
+What a self-review cannot catch is what sounds stilted, regionally odd or subtly
+rude. That still needs a native reader per language, and the romanizations do
+too. `docs/review-tl.md` is the form the Tagalog review took — copy it per
+language.
 
 ## Decisions worth knowing about
 

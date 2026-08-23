@@ -110,14 +110,31 @@ object Corpus {
      *
      *   | Language | Status |
      *   | --- | --- |
-     *   | Tagalog | Reviewed by a Tagalog speaker, August 2026. |
+     *   | Tagalog | Reviewed by a Tagalog speaker, August 2026. Confirmed as written. |
      *   | English | Source language. |
-     *   | Hindi, Arabic, Urdu | Authored for this build, **not yet reviewed**. |
+     *   | Hindi, Arabic, Urdu | Authored, then self-reviewed August 2026. **No native reviewer yet.** |
      *
-     *   The unreviewed three are careful, not certified. Each wants a native
-     *   reviewer before anyone relies on it in a hospital or a labour office,
-     *   and the romanizations want one too — they are a pronunciation aid for
-     *   someone reading aloud, not a transliteration standard.
+     *   The self-review pass caught two classes of problem and fixed both. It is
+     *   not a substitute for a native reader — it cannot catch what sounds
+     *   stilted, regionally odd, or subtly rude — but the two things it found
+     *   were worth finding:
+     *
+     *   **Gender.** Hindi and Urdu inflect the verb for the speaker's gender,
+     *   and every first-person line here was written in the masculine. A woman
+     *   holding this phone up was made to speak as a man. Since a large share of
+     *   the people this app is for are women in domestic work, that is not a
+     *   nicety. Seven lines in each language were rephrased onto constructions
+     *   that do not inflect for the speaker — `mujhe ... karna hai` rather than
+     *   `main ... karna chaahta hoon`. Where a line was already neutral because
+     *   agreement falls on the object (`mujhe chot lagi`, `main ne fees di`), it
+     *   was left alone. **Keep new phrases neutral the same way.**
+     *
+     *   **Ambiguity.** Unvocalised Arabic أصبت reads as both "I was injured"
+     *   and "you were right". On a screen held up to a stranger there is no
+     *   context to disambiguate it, so it became تعرضت لإصابة في العمل.
+     *
+     *   The romanizations are a pronunciation aid for someone reading aloud, not
+     *   a transliteration standard, and they want a native eye too.
      *   `docs/review-tl.md` is the form the Tagalog review used; copy it per
      *   language.
      *
@@ -151,11 +168,11 @@ object Corpus {
         Phrase(
             category = "Basics",
             en = "I do not understand.",
-            hi = "मैं समझ नहीं पाया।",
+            hi = "मुझे समझ नहीं आया।",
             ar = "لا أفهم.",
             ur = "مجھے سمجھ نہیں آیا۔",
             tl = "Hindi ko maintindihan.",
-            romanHi = "main samajh nahin paaya.",
+            romanHi = "mujhe samajh nahin aaya.",
             romanAr = "laa afham.",
             romanUr = "mujhe samajh nahin aaya.",
         ),
@@ -275,11 +292,11 @@ object Corpus {
             category = "Health",
             en = "I was injured at work.",
             hi = "मुझे काम पर चोट लगी।",
-            ar = "أصبت في العمل.",
+            ar = "تعرضت لإصابة في العمل.",
             ur = "مجھے کام پر چوٹ لگی۔",
             tl = "Nasugatan ako sa trabaho.",
             romanHi = "mujhe kaam par chot lagi.",
-            romanAr = "usibtu fi al-'amal.",
+            romanAr = "ta'arradtu li-isaaba fi al-'amal.",
             romanUr = "mujhe kaam par chot lagi.",
         ),
         Phrase(
@@ -353,24 +370,24 @@ object Corpus {
         Phrase(
             category = "Work",
             en = "I am working more hours than my contract.",
-            hi = "मैं अनुबंध से ज़्यादा घंटे काम कर रहा हूँ।",
+            hi = "मुझे अनुबंध से ज़्यादा घंटे काम करना पड़ रहा है।",
             ar = "أعمل ساعات أكثر مما في عقدي.",
-            ur = "میں معاہدے سے زیادہ گھنٹے کام کر رہا ہوں۔",
+            ur = "مجھے معاہدے سے زیادہ گھنٹے کام کرنا پڑ رہا ہے۔",
             tl = "Mas marami akong oras na trabaho kaysa sa kontrata ko.",
-            romanHi = "main anubandh se zyaada ghante kaam kar raha hoon.",
+            romanHi = "mujhe anubandh se zyaada ghante kaam karna pad raha hai.",
             romanAr = "a'malu saa'aat akthar mimmaa fi 'aqdi.",
-            romanUr = "main mu'aahide se zyaada ghante kaam kar raha hoon.",
+            romanUr = "mujhe mu'aahide se zyaada ghante kaam karna pad raha hai.",
         ),
         Phrase(
             category = "Work",
             en = "I want to see my contract.",
-            hi = "मैं अपना अनुबंध देखना चाहता हूँ।",
+            hi = "मुझे अपना अनुबंध देखना है।",
             ar = "أريد أن أرى عقدي.",
-            ur = "میں اپنا معاہدہ دیکھنا چاہتا ہوں۔",
+            ur = "مجھے اپنا معاہدہ دیکھنا ہے۔",
             tl = "Gusto kong makita ang kontrata ko.",
-            romanHi = "main apna anubandh dekhna chaahta hoon.",
+            romanHi = "mujhe apna anubandh dekhna hai.",
             romanAr = "ureedu an ara 'aqdi.",
-            romanUr = "main apna mu'aahida dekhna chaahta hoon.",
+            romanUr = "mujhe apna mu'aahida dekhna hai.",
         ),
         Phrase(
             category = "Work",
@@ -397,13 +414,13 @@ object Corpus {
         Phrase(
             category = "Work",
             en = "I want to speak to my employer.",
-            hi = "मैं अपने नियोक्ता से बात करना चाहता हूँ।",
+            hi = "मुझे अपने नियोक्ता से बात करनी है।",
             ar = "أريد التحدث مع صاحب العمل.",
-            ur = "میں اپنے مالک سے بات کرنا چاہتا ہوں۔",
+            ur = "مجھے اپنے مالک سے بات کرنی ہے۔",
             tl = "Gusto kong makausap ang amo ko.",
-            romanHi = "main apne niyokta se baat karna chaahta hoon.",
+            romanHi = "mujhe apne niyokta se baat karni hai.",
             romanAr = "ureedu at-tahadduth ma'a saahib al-'amal.",
-            romanUr = "main apne maalik se baat karna chaahta hoon.",
+            romanUr = "mujhe apne maalik se baat karni hai.",
         ),
 
         // ------------------------------------------------------------ Papers
@@ -454,13 +471,13 @@ object Corpus {
         Phrase(
             category = "Papers",
             en = "I want to contact my embassy.",
-            hi = "मैं अपने दूतावास से संपर्क करना चाहता हूँ।",
+            hi = "मुझे अपने दूतावास से संपर्क करना है।",
             ar = "أريد الاتصال بسفارة بلدي.",
-            ur = "میں اپنے سفارت خانے سے رابطہ کرنا چاہتا ہوں۔",
+            ur = "مجھے اپنے سفارت خانے سے رابطہ کرنا ہے۔",
             tl = "Gusto kong makontak ang embahada ko.",
-            romanHi = "main apne dootaavaas se sampark karna chaahta hoon.",
+            romanHi = "mujhe apne dootaavaas se sampark karna hai.",
             romanAr = "ureedu al-ittisaal bi-sifaarat baladi.",
-            romanUr = "main apne sifaarat-khaane se raabta karna chaahta hoon.",
+            romanUr = "mujhe apne sifaarat-khaane se raabta karna hai.",
         ),
         Phrase(
             category = "Papers",
@@ -500,13 +517,13 @@ object Corpus {
         Phrase(
             category = "Market",
             en = "I will take this one.",
-            hi = "मैं यह लूँगा।",
+            hi = "मुझे यही चाहिए।",
             ar = "سآخذ هذا.",
-            ur = "میں یہ لوں گا۔",
+            ur = "مجھے یہی چاہیے۔",
             tl = "Kukunin ko ito.",
-            romanHi = "main yah loonga.",
+            romanHi = "mujhe yahi chaahiye.",
             romanAr = "sa-aakhudh haadha.",
-            romanUr = "main yeh loonga.",
+            romanUr = "mujhe yahi chaahiye.",
         ),
         Phrase(
             category = "Market",
@@ -522,13 +539,13 @@ object Corpus {
         Phrase(
             category = "Market",
             en = "Where can I buy food?",
-            hi = "मैं खाना कहाँ खरीद सकता हूँ?",
+            hi = "खाना कहाँ ख़रीद सकते हैं?",
             ar = "أين يمكنني شراء الطعام؟",
-            ur = "میں کھانا کہاں خرید سکتا ہوں؟",
+            ur = "کھانا کہاں سے خرید سکتے ہیں؟",
             tl = "Saan ako makakabili ng pagkain?",
-            romanHi = "main khaana kahaan khareed sakta hoon?",
+            romanHi = "khaana kahaan khareed sakte hain?",
             romanAr = "ayna yumkinuni shiraa' at-ta'aam?",
-            romanUr = "main khaana kahaan khareed sakta hoon?",
+            romanUr = "khaana kahaan se khareed sakte hain?",
         ),
 
         // -------------------------------------------------------------- Home
@@ -546,13 +563,13 @@ object Corpus {
         Phrase(
             category = "Home",
             en = "There is no water where I live.",
-            hi = "जहाँ मैं रहता हूँ वहाँ पानी नहीं है।",
+            hi = "हमारे रहने की जगह पर पानी नहीं है।",
             ar = "لا يوجد ماء حيث أسكن.",
-            ur = "جہاں میں رہتا ہوں وہاں پانی نہیں ہے۔",
+            ur = "ہمارے رہنے کی جگہ پر پانی نہیں ہے۔",
             tl = "Walang tubig sa tinitirhan ko.",
-            romanHi = "jahaan main rahta hoon vahaan paani nahin hai.",
+            romanHi = "hamaare rahne ki jagah par paani nahin hai.",
             romanAr = "laa yoojad maa' haythu askun.",
-            romanUr = "jahaan main rehta hoon wahaan paani nahin hai.",
+            romanUr = "hamaare rehne ki jagah par paani nahin hai.",
         ),
         Phrase(
             category = "Home",
