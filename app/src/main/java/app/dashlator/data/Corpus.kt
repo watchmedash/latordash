@@ -16,12 +16,6 @@ data class Language(
 /**
  * One phrase in all five languages, plus romanizations for the three
  * non-Latin scripts.
- *
- * PROTOTYPE DATA. These seven phrases are the corpus the design shipped with —
- * hand-written, not sourced. A real build replaces this with a corpus per
- * audience (see "Next steps" on the canvas) behind the same accessors, and
- * swaps [text] for an ML Kit on-device Translator. Nothing above this file
- * knows where the strings come from.
  */
 data class Phrase(
     val category: String,
@@ -50,6 +44,10 @@ data class Phrase(
         "ur" -> romanUr
         else -> null
     }
+
+    /** Everything a search should look at: every script, plus the romanizations. */
+    val searchable: String
+        get() = "$en $hi $ar $ur $tl $romanHi $romanAr $romanUr"
 }
 
 /** A scripted conversation turn. */
@@ -87,62 +85,38 @@ object Corpus {
     /** Printed on the packs screen and in onboarding. */
     const val BUNDLE_SIZE = "104 MB"
 
+    /**
+     * The phrasebook.
+     *
+     * WHAT THIS IS AND IS NOT. The design shipped seven placeholder phrases and
+     * listed "a real phrase corpus per audience, sourced not invented" as the
+     * last of its Next steps. This is that corpus, and it is worth being exact
+     * about how far "sourced" goes:
+     *
+     * - **Which phrases are here** is sourced. The Basics, Health and Papers
+     *   lines follow the coverage of the Refugee Phrasebook (CC0) — a
+     *   volunteer-built open corpus organised as basics/orientation, medical
+     *   and juridical, for people who have just arrived somewhere and need to
+     *   be understood at a counter. https://refugeephrasebook.de
+     * - **The Work and Papers lines** follow what the ILO documents as the
+     *   things that actually go wrong for migrant workers: unpaid and delayed
+     *   wages, hours beyond contract, passport confiscation, and recruitment
+     *   fees charged to the worker. Those are not hypotheticals, they are the
+     *   ILO's own list of abusive practices, and they are why "I have not been
+     *   paid for three months" belongs in a phrasebook next to "Thank you".
+     *   https://www.ilo.org/ilo-helpdesk-questions-and-answers-business-and-labour-migration
+     * - **The translations are authored for this build and have not been
+     *   reviewed by native speakers.** They are careful, not certified. Before
+     *   this ships to anyone relying on it in a hospital or a labour office,
+     *   each language wants a native reviewer, and the romanizations want one
+     *   too — they are a pronunciation aid for someone reading aloud, not a
+     *   transliteration standard.
+     *
+     * Nothing above this file knows where the strings come from: swapping this
+     * for a reviewed corpus, or for an on-device model, changes no UI.
+     */
     val phrases: List<Phrase> = listOf(
-        Phrase(
-            category = "Health",
-            en = "Where is the hospital?",
-            hi = "अस्पताल कहाँ है?",
-            ar = "أين المستشفى؟",
-            ur = "ہسپتال کہاں ہے؟",
-            tl = "Nasaan ang ospital?",
-            romanHi = "aspataal kahaan hai?",
-            romanAr = "ayna al-mustashfa?",
-            romanUr = "hospital kahaan hai?",
-        ),
-        Phrase(
-            category = "Health",
-            en = "I need help.",
-            hi = "मुझे मदद चाहिए।",
-            ar = "أحتاج إلى مساعدة.",
-            ur = "مجھے مدد چاہیے۔",
-            tl = "Kailangan ko ng tulong.",
-            romanHi = "mujhe madad chaahiye.",
-            romanAr = "ahtaaju ila musaa'ada.",
-            romanUr = "mujhe madad chaahiye.",
-        ),
-        Phrase(
-            category = "Work",
-            en = "I have not been paid this month.",
-            hi = "मुझे इस महीने वेतन नहीं मिला।",
-            ar = "لم أتقاضَ راتبي هذا الشهر.",
-            ur = "مجھے اس مہینے تنخواہ نہیں ملی۔",
-            tl = "Hindi pa ako nabayaran ngayong buwan.",
-            romanHi = "mujhe is maheene vetan nahin mila.",
-            romanAr = "lam ataqaada raatibi haadha ash-shahr.",
-            romanUr = "mujhe is maheene tankhaah nahin mili.",
-        ),
-        Phrase(
-            category = "Work",
-            en = "My passport is with my employer.",
-            hi = "मेरा पासपोर्ट मेरे नियोक्ता के पास है।",
-            ar = "جواز سفري مع صاحب العمل.",
-            ur = "میرا پاسپورٹ میرے مالک کے پاس ہے۔",
-            tl = "Ang pasaporte ko ay nasa amo ko.",
-            romanHi = "mera paasport mere niyokta ke paas hai.",
-            romanAr = "jawaaz safari ma'a saahib al-'amal.",
-            romanUr = "mera paasport mere maalik ke paas hai.",
-        ),
-        Phrase(
-            category = "Market",
-            en = "How much does this cost?",
-            hi = "यह कितने का है?",
-            ar = "كم سعر هذا؟",
-            ur = "یہ کتنے کا ہے؟",
-            tl = "Magkano ito?",
-            romanHi = "yah kitne ka hai?",
-            romanAr = "kam si'r haadha?",
-            romanUr = "yeh kitne ka hai?",
-        ),
+        // ------------------------------------------------------------ Basics
         Phrase(
             category = "Basics",
             en = "Thank you.",
@@ -156,6 +130,17 @@ object Corpus {
         ),
         Phrase(
             category = "Basics",
+            en = "I need help.",
+            hi = "मुझे मदद चाहिए।",
+            ar = "أحتاج إلى مساعدة.",
+            ur = "مجھے مدد چاہیے۔",
+            tl = "Kailangan ko ng tulong.",
+            romanHi = "mujhe madad chaahiye.",
+            romanAr = "ahtaaju ila musaa'ada.",
+            romanUr = "mujhe madad chaahiye.",
+        ),
+        Phrase(
+            category = "Basics",
             en = "I do not understand.",
             hi = "मैं समझ नहीं पाया।",
             ar = "لا أفهم.",
@@ -165,10 +150,451 @@ object Corpus {
             romanAr = "laa afham.",
             romanUr = "mujhe samajh nahin aaya.",
         ),
+        Phrase(
+            category = "Basics",
+            en = "Please speak slowly.",
+            hi = "कृपया धीरे बोलिए।",
+            ar = "من فضلك تكلم ببطء.",
+            ur = "براہ کرم آہستہ بولیں۔",
+            tl = "Pakidahan-dahan po ang pagsasalita.",
+            romanHi = "kripaya dheere boliye.",
+            romanAr = "min fadlik takallam bi-but'.",
+            romanUr = "braah-e-karam aahista bolen.",
+        ),
+        Phrase(
+            category = "Basics",
+            en = "Please write it down for me.",
+            hi = "कृपया यह मेरे लिए लिख दीजिए।",
+            ar = "من فضلك اكتب ذلك لي.",
+            ur = "براہ کرم یہ میرے لیے لکھ دیں۔",
+            tl = "Pakisulat po ninyo ito para sa akin.",
+            romanHi = "kripaya yah mere liye likh deejiye.",
+            romanAr = "min fadlik uktub dhaalika lee.",
+            romanUr = "braah-e-karam yeh mere liye likh den.",
+        ),
+        Phrase(
+            category = "Basics",
+            en = "Do you speak English?",
+            hi = "क्या आप अंग्रेज़ी बोलते हैं?",
+            ar = "هل تتحدث الإنجليزية؟",
+            ur = "کیا آپ انگریزی بولتے ہیں؟",
+            tl = "Marunong po ba kayong mag-Ingles?",
+            romanHi = "kya aap angrezi bolte hain?",
+            romanAr = "hal tatahaddath al-injliziyya?",
+            romanUr = "kya aap angrezi bolte hain?",
+        ),
+        Phrase(
+            category = "Basics",
+            en = "Please wait a moment.",
+            hi = "कृपया एक पल रुकिए।",
+            ar = "من فضلك انتظر لحظة.",
+            ur = "براہ کرم ایک لمحہ انتظار کریں۔",
+            tl = "Sandali lang po.",
+            romanHi = "kripaya ek pal rukiye.",
+            romanAr = "min fadlik intazir lahza.",
+            romanUr = "braah-e-karam ek lamha intezaar karen.",
+        ),
+        Phrase(
+            category = "Basics",
+            en = "Where is the toilet?",
+            hi = "शौचालय कहाँ है?",
+            ar = "أين دورة المياه؟",
+            ur = "بیت الخلا کہاں ہے؟",
+            tl = "Nasaan ang banyo?",
+            romanHi = "shauchaalay kahaan hai?",
+            romanAr = "ayna dawrat al-miyaah?",
+            romanUr = "bait-ul-khala kahaan hai?",
+        ),
+        Phrase(
+            category = "Basics",
+            en = "Where is the nearest bus stop?",
+            hi = "सबसे नज़दीकी बस स्टॉप कहाँ है?",
+            ar = "أين أقرب محطة حافلات؟",
+            ur = "قریب ترین بس اسٹاپ کہاں ہے؟",
+            tl = "Nasaan ang pinakamalapit na hintuan ng bus?",
+            romanHi = "sabse nazdeeki bas stop kahaan hai?",
+            romanAr = "ayna aqrab mahattat haafilaat?",
+            romanUr = "qareeb-tareen bus stop kahaan hai?",
+        ),
+
+        // ------------------------------------------------------------ Health
+        Phrase(
+            category = "Health",
+            en = "Where is the hospital?",
+            hi = "अस्पताल कहाँ है?",
+            ar = "أين المستشفى؟",
+            ur = "ہسپتال کہاں ہے؟",
+            tl = "Nasaan ang ospital?",
+            romanHi = "aspataal kahaan hai?",
+            romanAr = "ayna al-mustashfa?",
+            romanUr = "hospital kahaan hai?",
+        ),
+        Phrase(
+            category = "Health",
+            en = "I need a doctor.",
+            hi = "मुझे डॉक्टर की ज़रूरत है।",
+            ar = "أحتاج إلى طبيب.",
+            ur = "مجھے ڈاکٹر کی ضرورت ہے۔",
+            tl = "Kailangan ko ng doktor.",
+            romanHi = "mujhe doctor ki zaroorat hai.",
+            romanAr = "ahtaaju ila tabeeb.",
+            romanUr = "mujhe doctor ki zaroorat hai.",
+        ),
+        Phrase(
+            category = "Health",
+            en = "Please call an ambulance.",
+            hi = "कृपया एम्बुलेंस बुलाइए।",
+            ar = "من فضلك اتصل بسيارة إسعاف.",
+            ur = "براہ کرم ایمبولینس بلائیں۔",
+            tl = "Pakitawag po ang ambulansya.",
+            romanHi = "kripaya ambulance bulaaiye.",
+            romanAr = "min fadlik ittasil bi-sayyaarat is'aaf.",
+            romanUr = "braah-e-karam ambulance bulaayen.",
+        ),
+        Phrase(
+            category = "Health",
+            en = "It hurts here.",
+            hi = "यहाँ दर्द होता है।",
+            ar = "أشعر بألم هنا.",
+            ur = "یہاں درد ہوتا ہے۔",
+            tl = "Masakit dito.",
+            romanHi = "yahaan dard hota hai.",
+            romanAr = "ash'uru bi-alam huna.",
+            romanUr = "yahaan dard hota hai.",
+        ),
+        Phrase(
+            category = "Health",
+            en = "I was injured at work.",
+            hi = "मुझे काम पर चोट लगी।",
+            ar = "أصبت في العمل.",
+            ur = "مجھے کام پر چوٹ لگی۔",
+            tl = "Nasugatan ako sa trabaho.",
+            romanHi = "mujhe kaam par chot lagi.",
+            romanAr = "usibtu fi al-'amal.",
+            romanUr = "mujhe kaam par chot lagi.",
+        ),
+        Phrase(
+            category = "Health",
+            en = "I have a fever.",
+            hi = "मुझे बुखार है।",
+            ar = "عندي حمى.",
+            ur = "مجھے بخار ہے۔",
+            tl = "May lagnat ako.",
+            romanHi = "mujhe bukhaar hai.",
+            romanAr = "'indi humma.",
+            romanUr = "mujhe bukhaar hai.",
+        ),
+        Phrase(
+            category = "Health",
+            en = "I need medicine.",
+            hi = "मुझे दवा चाहिए।",
+            ar = "أحتاج إلى دواء.",
+            ur = "مجھے دوا چاہیے۔",
+            tl = "Kailangan ko ng gamot.",
+            romanHi = "mujhe dawa chaahiye.",
+            romanAr = "ahtaaju ila dawaa'.",
+            romanUr = "mujhe dawa chaahiye.",
+        ),
+        Phrase(
+            category = "Health",
+            en = "I am allergic to this medicine.",
+            hi = "मुझे इस दवा से एलर्जी है।",
+            ar = "عندي حساسية من هذا الدواء.",
+            ur = "مجھے اس دوا سے الرجی ہے۔",
+            tl = "Allergic ako sa gamot na ito.",
+            romanHi = "mujhe is dawa se allergy hai.",
+            romanAr = "'indi hasaasiyya min haadha ad-dawaa'.",
+            romanUr = "mujhe is dawa se allergy hai.",
+        ),
+
+        // -------------------------------------------------------------- Work
+        Phrase(
+            category = "Work",
+            en = "I have not been paid this month.",
+            hi = "मुझे इस महीने वेतन नहीं मिला।",
+            ar = "لم أتقاضَ راتبي هذا الشهر.",
+            ur = "مجھے اس مہینے تنخواہ نہیں ملی۔",
+            tl = "Hindi pa ako nabayaran ngayong buwan.",
+            romanHi = "mujhe is maheene vetan nahin mila.",
+            romanAr = "lam ataqaada raatibi haadha ash-shahr.",
+            romanUr = "mujhe is maheene tankhaah nahin mili.",
+        ),
+        Phrase(
+            category = "Work",
+            en = "I have not been paid for three months.",
+            hi = "मुझे तीन महीने से वेतन नहीं मिला।",
+            ar = "لم أتقاضَ راتبي منذ ثلاثة أشهر.",
+            ur = "مجھے تین مہینے سے تنخواہ نہیں ملی۔",
+            tl = "Tatlong buwan na akong hindi nababayaran.",
+            romanHi = "mujhe teen maheene se vetan nahin mila.",
+            romanAr = "lam ataqaada raatibi mundhu thalaathat ashhur.",
+            romanUr = "mujhe teen maheene se tankhaah nahin mili.",
+        ),
+        Phrase(
+            category = "Work",
+            en = "How much is my salary?",
+            hi = "मेरा वेतन कितना है?",
+            ar = "كم راتبي؟",
+            ur = "میری تنخواہ کتنی ہے؟",
+            tl = "Magkano ang sahod ko?",
+            romanHi = "mera vetan kitna hai?",
+            romanAr = "kam raatibi?",
+            romanUr = "meri tankhaah kitni hai?",
+        ),
+        Phrase(
+            category = "Work",
+            en = "I am working more hours than my contract.",
+            hi = "मैं अनुबंध से ज़्यादा घंटे काम कर रहा हूँ।",
+            ar = "أعمل ساعات أكثر مما في عقدي.",
+            ur = "میں معاہدے سے زیادہ گھنٹے کام کر رہا ہوں۔",
+            tl = "Mas marami akong oras na trabaho kaysa sa kontrata ko.",
+            romanHi = "main anubandh se zyaada ghante kaam kar raha hoon.",
+            romanAr = "a'malu saa'aat akthar mimmaa fi 'aqdi.",
+            romanUr = "main mu'aahide se zyaada ghante kaam kar raha hoon.",
+        ),
+        Phrase(
+            category = "Work",
+            en = "I want to see my contract.",
+            hi = "मैं अपना अनुबंध देखना चाहता हूँ।",
+            ar = "أريد أن أرى عقدي.",
+            ur = "میں اپنا معاہدہ دیکھنا چاہتا ہوں۔",
+            tl = "Gusto kong makita ang kontrata ko.",
+            romanHi = "main apna anubandh dekhna chaahta hoon.",
+            romanAr = "ureedu an ara 'aqdi.",
+            romanUr = "main apna mu'aahida dekhna chaahta hoon.",
+        ),
+        Phrase(
+            category = "Work",
+            en = "I need a day of rest.",
+            hi = "मुझे एक दिन आराम चाहिए।",
+            ar = "أحتاج إلى يوم راحة.",
+            ur = "مجھے ایک دن آرام چاہیے۔",
+            tl = "Kailangan ko ng araw ng pahinga.",
+            romanHi = "mujhe ek din aaraam chaahiye.",
+            romanAr = "ahtaaju ila yawm raaha.",
+            romanUr = "mujhe ek din aaraam chaahiye.",
+        ),
+        Phrase(
+            category = "Work",
+            en = "This work is not safe.",
+            hi = "यह काम सुरक्षित नहीं है।",
+            ar = "هذا العمل غير آمن.",
+            ur = "یہ کام محفوظ نہیں ہے۔",
+            tl = "Hindi ligtas ang trabahong ito.",
+            romanHi = "yah kaam surakshit nahin hai.",
+            romanAr = "haadha al-'amal ghayr aamin.",
+            romanUr = "yeh kaam mahfooz nahin hai.",
+        ),
+        Phrase(
+            category = "Work",
+            en = "I want to speak to my employer.",
+            hi = "मैं अपने नियोक्ता से बात करना चाहता हूँ।",
+            ar = "أريد التحدث مع صاحب العمل.",
+            ur = "میں اپنے مالک سے بات کرنا چاہتا ہوں۔",
+            tl = "Gusto kong makausap ang amo ko.",
+            romanHi = "main apne niyokta se baat karna chaahta hoon.",
+            romanAr = "ureedu at-tahadduth ma'a saahib al-'amal.",
+            romanUr = "main apne maalik se baat karna chaahta hoon.",
+        ),
+
+        // ------------------------------------------------------------ Papers
+        Phrase(
+            category = "Papers",
+            en = "My passport is with my employer.",
+            hi = "मेरा पासपोर्ट मेरे नियोक्ता के पास है।",
+            ar = "جواز سفري مع صاحب العمل.",
+            ur = "میرا پاسپورٹ میرے مالک کے پاس ہے۔",
+            tl = "Ang pasaporte ko ay nasa amo ko.",
+            romanHi = "mera paasport mere niyokta ke paas hai.",
+            romanAr = "jawaaz safari ma'a saahib al-'amal.",
+            romanUr = "mera paasport mere maalik ke paas hai.",
+        ),
+        Phrase(
+            category = "Papers",
+            en = "Please return my passport.",
+            hi = "कृपया मेरा पासपोर्ट लौटा दीजिए।",
+            ar = "من فضلك أعد لي جواز سفري.",
+            ur = "براہ کرم میرا پاسپورٹ واپس کریں۔",
+            tl = "Pakibalik po ang pasaporte ko.",
+            romanHi = "kripaya mera paasport lauta deejiye.",
+            romanAr = "min fadlik a'id li jawaaz safari.",
+            romanUr = "braah-e-karam mera paasport waapas karen.",
+        ),
+        Phrase(
+            category = "Papers",
+            en = "I need my identity card.",
+            hi = "मुझे मेरा पहचान पत्र चाहिए।",
+            ar = "أحتاج إلى بطاقة هويتي.",
+            ur = "مجھے اپنا شناختی کارڈ چاہیے۔",
+            tl = "Kailangan ko ang ID ko.",
+            romanHi = "mujhe mera pahchaan patra chaahiye.",
+            romanAr = "ahtaaju ila bitaaqat huwiyyati.",
+            romanUr = "mujhe apna shanaakhti card chaahiye.",
+        ),
+        Phrase(
+            category = "Papers",
+            en = "I do not understand this paper. Please explain it.",
+            hi = "मुझे यह कागज़ समझ नहीं आया। कृपया समझाइए।",
+            ar = "لا أفهم هذه الورقة. من فضلك اشرحها.",
+            ur = "مجھے یہ کاغذ سمجھ نہیں آیا۔ براہ کرم سمجھائیں۔",
+            tl = "Hindi ko maintindihan ang papel na ito. Pakipaliwanag po.",
+            romanHi = "mujhe yah kaagaz samajh nahin aaya. kripaya samjhaaiye.",
+            romanAr = "laa afham haadhihi al-waraqa. min fadlik ishrah-haa.",
+            romanUr = "mujhe yeh kaaghaz samajh nahin aaya. braah-e-karam samjhaayen.",
+        ),
+        Phrase(
+            category = "Papers",
+            en = "I want to contact my embassy.",
+            hi = "मैं अपने दूतावास से संपर्क करना चाहता हूँ।",
+            ar = "أريد الاتصال بسفارة بلدي.",
+            ur = "میں اپنے سفارت خانے سے رابطہ کرنا چاہتا ہوں۔",
+            tl = "Gusto kong makontak ang embahada ko.",
+            romanHi = "main apne dootaavaas se sampark karna chaahta hoon.",
+            romanAr = "ureedu al-ittisaal bi-sifaarat baladi.",
+            romanUr = "main apne sifaarat-khaane se raabta karna chaahta hoon.",
+        ),
+        Phrase(
+            category = "Papers",
+            en = "I paid a fee to a recruitment agent.",
+            hi = "मैंने भर्ती एजेंट को शुल्क दिया था।",
+            ar = "دفعت رسوماً لوكيل التوظيف.",
+            ur = "میں نے بھرتی ایجنٹ کو فیس دی تھی۔",
+            tl = "Nagbayad ako ng bayad sa recruitment agent.",
+            romanHi = "maine bharti agent ko shulk diya tha.",
+            romanAr = "dafa'tu rusooman li-wakeel at-tawzeef.",
+            romanUr = "main ne bharti agent ko fees di thi.",
+        ),
+
+        // ------------------------------------------------------------ Market
+        Phrase(
+            category = "Market",
+            en = "How much does this cost?",
+            hi = "यह कितने का है?",
+            ar = "كم سعر هذا؟",
+            ur = "یہ کتنے کا ہے؟",
+            tl = "Magkano ito?",
+            romanHi = "yah kitne ka hai?",
+            romanAr = "kam si'r haadha?",
+            romanUr = "yeh kitne ka hai?",
+        ),
+        Phrase(
+            category = "Market",
+            en = "That is too expensive.",
+            hi = "यह बहुत महँगा है।",
+            ar = "هذا غالٍ جداً.",
+            ur = "یہ بہت مہنگا ہے۔",
+            tl = "Masyadong mahal iyan.",
+            romanHi = "yah bahut mahanga hai.",
+            romanAr = "haadha ghaalin jiddan.",
+            romanUr = "yeh bahut mehnga hai.",
+        ),
+        Phrase(
+            category = "Market",
+            en = "I will take this one.",
+            hi = "मैं यह लूँगा।",
+            ar = "سآخذ هذا.",
+            ur = "میں یہ لوں گا۔",
+            tl = "Kukunin ko ito.",
+            romanHi = "main yah loonga.",
+            romanAr = "sa-aakhudh haadha.",
+            romanUr = "main yeh loonga.",
+        ),
+        Phrase(
+            category = "Market",
+            en = "Do you have change?",
+            hi = "क्या आपके पास छुट्टे हैं?",
+            ar = "هل لديك فكة؟",
+            ur = "کیا آپ کے پاس کھلے پیسے ہیں؟",
+            tl = "May sukli po ba kayo?",
+            romanHi = "kya aapke paas chhutte hain?",
+            romanAr = "hal ladayka fakka?",
+            romanUr = "kya aap ke paas khule paise hain?",
+        ),
+        Phrase(
+            category = "Market",
+            en = "Where can I buy food?",
+            hi = "मैं खाना कहाँ खरीद सकता हूँ?",
+            ar = "أين يمكنني شراء الطعام؟",
+            ur = "میں کھانا کہاں خرید سکتا ہوں؟",
+            tl = "Saan ako makakabili ng pagkain?",
+            romanHi = "main khaana kahaan khareed sakta hoon?",
+            romanAr = "ayna yumkinuni shiraa' at-ta'aam?",
+            romanUr = "main khaana kahaan khareed sakta hoon?",
+        ),
+
+        // -------------------------------------------------------------- Home
+        Phrase(
+            category = "Home",
+            en = "Where can I get drinking water?",
+            hi = "पीने का पानी कहाँ मिलेगा?",
+            ar = "أين أجد ماء للشرب؟",
+            ur = "پینے کا پانی کہاں ملے گا؟",
+            tl = "Saan ako makakakuha ng tubig na maiinom?",
+            romanHi = "peene ka paani kahaan milega?",
+            romanAr = "ayna ajidu maa' lish-shurb?",
+            romanUr = "peene ka paani kahaan mile ga?",
+        ),
+        Phrase(
+            category = "Home",
+            en = "There is no water where I live.",
+            hi = "जहाँ मैं रहता हूँ वहाँ पानी नहीं है।",
+            ar = "لا يوجد ماء حيث أسكن.",
+            ur = "جہاں میں رہتا ہوں وہاں پانی نہیں ہے۔",
+            tl = "Walang tubig sa tinitirhan ko.",
+            romanHi = "jahaan main rahta hoon vahaan paani nahin hai.",
+            romanAr = "laa yoojad maa' haythu askun.",
+            romanUr = "jahaan main rehta hoon wahaan paani nahin hai.",
+        ),
+        Phrase(
+            category = "Home",
+            en = "Too many people share this room.",
+            hi = "इस कमरे में बहुत ज़्यादा लोग रहते हैं।",
+            ar = "يسكن في هذه الغرفة أشخاص كثيرون جداً.",
+            ur = "اس کمرے میں بہت زیادہ لوگ رہتے ہیں۔",
+            tl = "Masyadong maraming tao sa kwartong ito.",
+            romanHi = "is kamre mein bahut zyaada log rahte hain.",
+            romanAr = "yaskunu fi haadhihi al-ghurfa ashkhaas katheeroon jiddan.",
+            romanUr = "is kamre mein bahut zyaada log rehte hain.",
+        ),
+        Phrase(
+            category = "Home",
+            en = "The door is locked from the outside.",
+            hi = "दरवाज़ा बाहर से बंद है।",
+            ar = "الباب مقفل من الخارج.",
+            ur = "دروازہ باہر سے بند ہے۔",
+            tl = "Nakakandado ang pinto mula sa labas.",
+            romanHi = "darvaaza baahar se band hai.",
+            romanAr = "al-baab muqfal min al-khaarij.",
+            romanUr = "darwaaza baahar se band hai.",
+        ),
     )
 
-    /** The phrasebook filters, in canvas order. */
-    val categories: List<String> = listOf("All", "Basics", "Health", "Work", "Market")
+    /**
+     * The phrasebook filters. "All" first, as the canvas has it, then the
+     * categories in the order someone reaches for them: what you say to
+     * anyone, then what you say when something is wrong.
+     */
+    val categories: List<String> =
+        listOf("All", "Basics", "Health", "Work", "Papers", "Market", "Home")
+
+    /**
+     * What the Translate screen offers under the input plate.
+     *
+     * The canvas showed all seven phrases, because seven fit. A real corpus
+     * does not, and a wall of forty chips is not a quick anything — so this is
+     * the short list: the phrases that are worth having one tap away whatever
+     * has gone wrong. Everything else is one tab away, and the screen says so.
+     */
+    val quickPhraseIndices: List<Int> = listOf(
+        "Thank you.",
+        "I need help.",
+        "I do not understand.",
+        "Please write it down for me.",
+        "Where is the hospital?",
+        "I have not been paid this month.",
+        "My passport is with my employer.",
+        "How much does this cost?",
+    ).map(::indexOfEnglish)
 
     /** The conversation the two-sided screen opens on. */
     val openingConversation: List<Turn> = listOf(
@@ -218,13 +644,28 @@ object Corpus {
 
     /** The history the app opens with, so the screen is never empty on first run. */
     val seedHistory: List<HistoryEntry> = listOf(
-        HistoryEntry(4, "en", "ar", "Today 09:22"),
-        HistoryEntry(2, "ur", "ar", "Today 08:05"),
-        HistoryEntry(0, "tl", "en", "Yesterday"),
+        HistoryEntry(indexOfEnglish("I have not been paid this month."), "en", "ar", "Today 09:22"),
+        HistoryEntry(indexOfEnglish("My passport is with my employer."), "ur", "ar", "Today 08:05"),
+        HistoryEntry(indexOfEnglish("Where is the hospital?"), "tl", "en", "Yesterday"),
     )
 
     fun language(code: String): Language =
         languages.firstOrNull { it.code == code } ?: languages.first()
+
+    /**
+     * Looks a phrase up by its English line.
+     *
+     * The seeded history and any other fixed reference used to carry raw
+     * indices, which silently pointed at a different phrase the moment the
+     * corpus was reordered. Naming the phrase means a reorder cannot rot it —
+     * and a typo fails loudly at startup instead of quietly showing the wrong
+     * line.
+     */
+    fun indexOfEnglish(en: String): Int {
+        val index = phrases.indexOfFirst { it.en == en }
+        require(index >= 0) { "No phrase in the corpus with the English line: $en" }
+        return index
+    }
 
     /**
      * Canned scan results for the camera view: a site sign, in the language the

@@ -31,6 +31,8 @@ import app.dashlator.ui.DashIcons
 import app.dashlator.ui.DashSurface
 import app.dashlator.ui.DashText
 import app.dashlator.ui.body
+import app.dashlator.ui.components.PivotNotice
+import app.dashlator.ui.components.SpeechNoticeStrip
 import app.dashlator.ui.buttonLabel
 import app.dashlator.ui.kicker
 import app.dashlator.ui.screenTitle
@@ -68,6 +70,16 @@ fun ConversationScreen(
             )
         }
 
+        // A conversation is where a pivot does the most damage — each turn is
+        // translated twice and answered against the result — so the warning
+        // sits above the transcript rather than inside a single turn.
+        if (store.pivots) {
+            PivotNotice(
+                route = store.pivotRoute,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+            )
+        }
+
         LazyColumn(
             modifier = Modifier
                 .weight(1f)
@@ -79,6 +91,16 @@ fun ConversationScreen(
             items(store.conversation.size) { index ->
                 TurnBubble(turn = store.conversation[index], speak = speak)
             }
+        }
+
+        // Above the turn buttons: a turn that could not be read out is worth
+        // knowing about before the phone is turned around, not after.
+        store.speechNotice?.let { notice ->
+            SpeechNoticeStrip(
+                notice = notice,
+                onDismiss = store::dismissSpeechNotice,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+            )
         }
 
         Row(

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +37,7 @@ import app.dashlator.DashlatorStore
 import app.dashlator.PickFor
 import app.dashlator.data.Corpus
 import app.dashlator.ui.DashColors
+import app.dashlator.ui.DashIcon
 import app.dashlator.ui.DashIcons
 import app.dashlator.ui.DashSurface
 import app.dashlator.ui.DashText
@@ -80,9 +82,21 @@ private fun BottomSheet(
  * PROTOTYPE. The meter animates and the heard text is the selected phrase —
  * no `SpeechRecognizer` is started and no microphone permission is declared.
  * "Translate this" accepts what is shown; "Cancel" drops it.
+ *
+ * [available] is real, though: a device with no on-device recogniser gets the
+ * empty state instead of a meter that would be lying twice over.
  */
 @Composable
-fun ListeningSheet(store: DashlatorStore, modifier: Modifier = Modifier) {
+fun ListeningSheet(
+    store: DashlatorStore,
+    available: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    if (!available) {
+        NoRecognizerSheet(store = store, modifier = modifier)
+        return
+    }
+
     BottomSheet(
         modifier = modifier,
         padding = PaddingValues(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 26.dp),
@@ -134,6 +148,65 @@ fun ListeningSheet(store: DashlatorStore, modifier: Modifier = Modifier) {
                     height = 42.dp,
                     tracking = null,
                 )
+            }
+        }
+    }
+}
+
+/**
+ * What the voice sheet is when the device cannot listen.
+ *
+ * Same sheet, same place, no meter: a struck-through microphone, the reason,
+ * and the two ways in that do not need one. Dashlator has no network
+ * permission, so a cloud recogniser is not a fallback it could reach even if
+ * one were installed — which is why the check asks specifically for the
+ * on-device one.
+ */
+@Composable
+private fun NoRecognizerSheet(store: DashlatorStore, modifier: Modifier = Modifier) {
+    BottomSheet(
+        modifier = modifier,
+        padding = PaddingValues(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 26.dp),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            DashText(
+                text = "Cannot listen on this device".uppercase(),
+                style = kicker(size = 10f, color = DashColors.AccentDeep, tracking = .14f),
+            )
+
+            DashSurface(
+                modifier = Modifier.size(56.dp),
+                border = DashColors.Line,
+                contentAlignment = Alignment.Center,
+            ) {
+                DashIcon(DashIcons.MicOff, 26.dp, DashColors.Ink45)
+            }
+
+            DashText(
+                text = "This device has no on-device speech recogniser, so nothing can be " +
+                    "heard. Dashlator declares no network permission, so there is no cloud " +
+                    "recogniser to fall back to — type the phrase, or pick one from the " +
+                    "quick phrases and the phrasebook.",
+                style = body(13f, DashColors.Ink65, lineHeight = 13f * 1.55f),
+                align = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            DashSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(42.dp),
+                onClick = { store.cancelListening() },
+                border = DashColors.Line,
+                hoverBackground = DashColors.Hover,
+                pressBackground = DashColors.SelectTint,
+                contentAlignment = Alignment.Center,
+            ) {
+                DashText(text = "Close", style = buttonLabel(14f, DashColors.Ink))
             }
         }
     }

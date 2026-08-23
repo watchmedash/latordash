@@ -16,6 +16,30 @@ import java.util.Locale
 enum class VoiceStatus { Unknown, Installed, MissingData, Missing }
 
 /**
+ * What happened when something was handed to the engine.
+ *
+ * The canvas lists "no TTS voice" among its empty states, which needs the
+ * failure to travel: every Speak / Play / Replay in the app reads this back so
+ * the screen can say why nothing was heard instead of appearing to work.
+ */
+enum class SpeakOutcome {
+    /** Handed to the engine. */
+    Spoke,
+
+    /** Nothing to say — free text this build cannot translate, or an empty plate. */
+    NothingToSay,
+
+    /** The engine has not bound yet, or the device has none at all. */
+    NoEngine,
+
+    /** The engine knows this language but its voice data is not installed. */
+    VoiceNeedsData,
+
+    /** The engine has no voice for this language on this device. */
+    NoVoice,
+}
+
+/**
  * The real platform speech engine — the one part of this build that is not
  * prototype data.
  *
@@ -64,22 +88,29 @@ class Speaker(context: Context) {
         return status
     }
 
-    /** Speaks [text] in [code], cancelling anything already in flight. */
-    fun speak(text: String, code: String, rate: Float) {
-        val e = engine ?: return
-        if (!ready || text.isBlank()) return
+    /**
+     * Speaks [text] in [code], cancelling anything already in flight, and
+     * reports what became of it so the caller can draw the empty state.
+     */
+    fun speak(text: String, code: String, rate: Float): SpeakOutcome {
+        if (text.isBlank()) return SpeakOutcome.NothingToSay
+        val e = engine ?: return SpeakOutcome.NoEngine
+        if (!ready) return SpeakOutcome.NoEngine
         val tag = Corpus.language(code).ttsTag
-        val result = e.setLanguage(Locale.forLanguageTag(tag))
-        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
-            // No voice for this language on this device. The canvas lists the
-            // "no TTS voice" empty state under Next steps, so nothing is drawn
-            // here yet — the Packs screen reports the real per-language status.
-            statusCache[code] = VoiceStatus.Missing
-            return
+        when (e.setLanguage(Locale.forLanguageTag(tag))) {
+            TextToSpeech.LANG_MISSING_DATA -> {
+                statusCache[code] = VoiceStatus.MissingData
+                return SpeakOutcome.VoiceNeedsData
+            }
+            TextToSpeech.LANG_NOT_SUPPORTED -> {
+                statusCache[code] = VoiceStatus.Missing
+                return SpeakOutcome.NoVoice
+            }
         }
         e.setSpeechRate(rate)
         e.stop()
-        e.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
+        val queued = e.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
+        return if (queued == TextToSpeech.SUCCESS) SpeakOutcome.Spoke else SpeakOutcome.NoEngine
     }
 
     fun stop() {

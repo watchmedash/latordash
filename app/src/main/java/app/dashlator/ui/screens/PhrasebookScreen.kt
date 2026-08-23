@@ -1,6 +1,7 @@
 package app.dashlator.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -9,10 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import app.dashlator.DashlatorStore
@@ -23,7 +26,10 @@ import app.dashlator.ui.DashIcons
 import app.dashlator.ui.DashSurface
 import app.dashlator.ui.DashText
 import app.dashlator.ui.body
+import app.dashlator.ui.components.GhostIconButton
+import app.dashlator.ui.components.NoticeStrip
 import app.dashlator.ui.cond
+import app.dashlator.ui.editorDirection
 import app.dashlator.ui.screenTitle
 import app.dashlator.ui.textDirection
 
@@ -44,7 +50,20 @@ fun PhrasebookScreen(
             .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 22.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        DashText(text = "Phrasebook", style = screenTitle(tracking = 0f))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            DashText(text = "Phrasebook", style = screenTitle(tracking = 0f))
+            DashText(
+                text = "${store.filteredPhraseIndices.size} of ${Corpus.phrases.size}",
+                style = body(11f, DashColors.Ink50).copy(fontFeatureSettings = "tnum"),
+                modifier = Modifier.padding(bottom = 4.dp),
+            )
+        }
+
+        SearchField(store)
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -54,7 +73,7 @@ fun PhrasebookScreen(
             Corpus.categories.forEach { category ->
                 val selected = store.category == category
                 DashSurface(
-                    onClick = { store.setCategory(category) },
+                    onClick = { store.selectCategory(category) },
                     background = if (selected) DashColors.AccentTint18 else Color.Transparent,
                     hoverBackground = DashColors.SelectTint,
                     pressBackground = DashColors.SelectTintStrong,
@@ -73,8 +92,85 @@ fun PhrasebookScreen(
             }
         }
 
+        if (store.phrasebookEmpty) {
+            // "Nothing in All matches" reads like a bug, so the unfiltered case
+            // names the phrasebook and a filtered one names the filter.
+            val where = if (store.category == Corpus.categories.first()) {
+                "the phrasebook"
+            } else {
+                store.category
+            }
+            NoticeStrip(
+                headline = "No phrase matches",
+                copy = "Nothing in $where matches \"${store.query}\". Search runs over every " +
+                    "language at once, romanization included, so a shorter word usually " +
+                    "finds more.",
+                actionLabel = "Clear the search",
+                onAction = store::clearSearch,
+            )
+        }
+
         store.filteredPhraseIndices.forEach { index ->
             PhraseCard(store = store, index = index, speak = speak)
+        }
+    }
+}
+
+/**
+ * The search box.
+ *
+ * Not in the canvas, because seven phrases needed no searching. Forty do, and
+ * the box is the input plate's field at a smaller size rather than a new kind
+ * of object: one hairline frame, one rule, no rounded pill.
+ */
+@Composable
+private fun SearchField(store: DashlatorStore) {
+    DashSurface(
+        modifier = Modifier.fillMaxWidth(),
+        border = DashColors.Line,
+        padding = PaddingValues(start = 11.dp, end = 6.dp, top = 3.dp, bottom = 3.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            BasicTextField(
+                value = store.query,
+                onValueChange = store::onSearch,
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(vertical = 9.dp),
+                textStyle = body(
+                    size = 14f,
+                    color = DashColors.Ink,
+                    direction = editorDirection(store.srcLang.rtl),
+                ),
+                singleLine = true,
+                cursorBrush = SolidColor(DashColors.Accent),
+                decorationBox = { inner ->
+                    Box(modifier = Modifier.fillMaxWidth()) {
+                        if (store.query.isEmpty()) {
+                            DashText(
+                                text = "Search every language",
+                                style = body(14f, DashColors.Ink35),
+                            )
+                        }
+                        inner()
+                    }
+                },
+            )
+            if (store.query.isNotEmpty()) {
+                GhostIconButton(
+                    icon = DashIcons.Close,
+                    onClick = store::clearSearch,
+                    contentDescription = "Clear the search",
+                    size = 28.dp,
+                    iconSize = 13.dp,
+                    tint = DashColors.Ink50,
+                    border = null,
+                )
+            }
         }
     }
 }

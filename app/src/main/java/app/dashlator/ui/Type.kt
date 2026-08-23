@@ -98,6 +98,20 @@ fun kicker(
 fun textDirection(rtl: Boolean): TextDirection =
     if (rtl) TextDirection.Rtl else TextDirection.Ltr
 
+/**
+ * The editable counterpart of [textDirection], for the input plate.
+ *
+ * Corpus output is known-language text, so it takes its language's direction
+ * flat. Typing is mixed: someone writing Arabic still types Latin digits, a
+ * site name or a phone number, and forcing the paragraph to RTL throws that
+ * run's punctuation to the wrong end mid-keystroke. Resolving by the first
+ * strong character and falling back to the language's own direction keeps the
+ * caret where the writer expects it while an Arabic field still starts empty
+ * at the right edge.
+ */
+fun editorDirection(rtl: Boolean): TextDirection =
+    if (rtl) TextDirection.ContentOrRtl else TextDirection.ContentOrLtr
+
 /** Screen titles — `h2` at 27sp on the tabbed screens, 25sp on pushed ones. */
 fun screenTitle(size: Float = 27f, tracking: Float = -.01f): TextStyle = cond(
     size = size,

@@ -100,7 +100,10 @@ fun OnboardingScreen(
                 tracking = .04f,
             )
             DashText(
-                text = "Dashlator requests no permissions except microphone and camera.",
+                // True of the build, not just of the product: this APK declares
+                // no permissions at all, and the microphone and camera entries
+                // are commented out until the real sensors arrive.
+                text = "Dashlator requests no permissions and has no network access.",
                 style = body(11f, DashColors.Ink50),
                 align = TextAlign.Center,
                 modifier = Modifier

@@ -20,11 +20,12 @@ note in `HANDOFF.md`).
 | --- | --- | --- |
 | Text translate | `ui/screens/TranslateScreen.kt` | Pair bar, input plate, output plate, quick phrases |
 | Conversation | `ui/screens/ConversationScreen.kt` | Two-sided turns, original above translation |
-| Phrasebook | `ui/screens/PhrasebookScreen.kt` | Category filter, starring |
+| Phrasebook | `ui/screens/PhrasebookScreen.kt` | 40 phrases, search across every script, category filter, starring |
 | Language packs | `ui/screens/PacksScreen.kt` | Bundled sizes, real per-language voice status |
 | History | `ui/screens/HistoryScreen.kt` | Session log, tap to reopen |
 | Settings | `ui/screens/SettingsScreen.kt` | Reading switches, speech rate, offline lock |
-| Camera scan | `ui/screens/CameraScanScreen.kt` | Deep-field overlay |
+| Camera scan | `ui/screens/CameraScanScreen.kt` | Deep-field overlay, three scan states |
+| Reader mode | `ui/screens/ReaderScreen.kt` | "Hold it up" — the translation at arm's length |
 | Onboarding | `ui/screens/OnboardingScreen.kt` | First run, pick the two packs |
 | Voice sheet, language sheet | `ui/components/Sheets.kt` | Overlays, not destinations |
 
@@ -66,16 +67,40 @@ design. Real clock and real battery level in the status row.
 
 **Prototype**, exactly as the canvas has it:
 
-- The **seven-phrase corpus** in `data/Corpus.kt`. Free text that isn't a prefix
-  of one of the seven produces no output, and the plate says so.
+- **Translation is lookup, not a model.** Forty phrases in five languages, and
+  free text that matches none of them produces no output — the plate says that
+  rather than inventing a line. Anything beyond the corpus needs an on-device
+  translator, and no such model can be bundled without a download.
 - The **camera scan**: canned site-sign strings, no camera opened, no permission
-  declared.
+  declared. What a scan finds alternates — signs, then nothing, then signs —
+  which is the only way to reach the empty state without a sensor.
 - The **voice sheet** and the **conversation queue**: the meter animates and the
   scripted turns advance, but no `SpeechRecognizer` is started.
 
 Each of these sits behind an accessor, so an ML Kit on-device `Translator`,
 CameraX + ML Kit text recognition, and a real recogniser can each drop in
 without the UI changing.
+
+## The corpus
+
+Forty phrases across Basics, Health, Work, Papers, Market and Home, each in all
+five languages with romanization for the three non-Latin scripts.
+
+**Which phrases** is sourced. Basics, Health and Papers follow the coverage of
+the [Refugee Phrasebook](https://refugeephrasebook.de) (CC0) — basics and
+orientation, medical, juridical. Work and Papers follow what the
+[ILO](https://www.ilo.org/ilo-helpdesk-questions-and-answers-business-and-labour-migration)
+documents as what actually goes wrong for migrant workers: unpaid and delayed
+wages, hours beyond contract, passport confiscation, recruitment fees charged to
+the worker. That is why "I have not been paid for three months" sits next to
+"Thank you", and why "The door is locked from the outside" is in there at all.
+
+**The translations are authored for this build and have not been reviewed by
+native speakers.** They are careful, not certified. Each language wants a native
+reviewer before anyone leans on this in a hospital or a labour office — and the
+romanizations want one too; they are a pronunciation aid for reading aloud, not
+a transliteration standard. That review is the one piece of this that cannot be
+done in code.
 
 ## Decisions worth knowing about
 
@@ -104,12 +129,32 @@ first-run flag is persisted: history is explicitly session-scoped, there is no
 account, and the activity handles its own configuration changes. State is lost
 on process death.
 
-**Not yet built**, from the canvas's own "Next steps": an Arabic RTL keyboard
-and mixed-direction editing pass; a large "hold it up" reader mode; empty and
-error states for no TTS voice, no recogniser and an empty scan; Urdu↔Tagalog
-pivot warning copy; and a real phrase corpus per audience, sourced rather than
-invented. Tapping Play with no installed voice currently does nothing visible —
-that is the "no TTS voice" empty state, and it is on that list.
+**Since built**, from the canvas's own "Next steps":
+
+- **Mixed-direction editing.** The input plate resolves direction from what is
+  actually typed rather than from the language, so a Latin run inside an Arabic
+  line keeps its punctuation on its own end, while an empty Arabic field still
+  opens at the right edge. Romanization is pinned left-to-right wherever it sits.
+- **Reader mode.** The corner-bracket button on the output plate, and "Freeze &
+  hold up" on a scan, put the translation on a page of its own at 26–62sp, sized
+  by length, with the screen kept awake while it is held out.
+- **Empty and error states.** A missing voice, a missing engine, nothing to read
+  and a device that cannot listen each say so in the same hairline strip, and each
+  ends somewhere the person can still go — the written line, the romanization, or
+  the Packs screen. The voice sheet asks the platform for an *on-device* recognizer
+  specifically, since an app with no network permission could not reach a cloud one.
+  A scan that finds nothing says that too, and offers another look.
+- **Pivot warning.** Any pair with English on neither side is translated twice, and
+  says so above the output and above a conversation: Urdu → English → Tagalog, with
+  what that costs.
+
+- **The corpus** (above): forty sourced phrases, searchable across every script
+  and romanization at once, with the Translate screen keeping a short list of
+  eight — starred phrases first — and pointing at the rest.
+
+**What is left is not code.** Native review of the five languages, a real
+on-device translator for text outside the corpus, and the camera and microphone
+behind the two commented-out permissions.
 
 ## Building
 
@@ -124,9 +169,12 @@ it or add a `local.properties` with `sdk.dir=...`, then:
 Gradle 8.14.3 via the wrapper, AGP 8.7.2, Kotlin 2.0.21, Compose BOM 2024.10.01,
 `minSdk 24`.
 
-> This project was written in an environment without access to `dl.google.com`,
-> so it has **never been compiled**. Expect to fix a stray import on first
-> build.
+```
+./gradlew test          # 47 unit tests, JVM, no device needed
+```
+
+Builds clean, debug and release, and runs: 47 passing tests, and every screen and
+every state seen rendering on an API 37 emulator.
 
 ## Layout
 
@@ -136,12 +184,17 @@ app/src/main/java/app/dashlator/
 ├── DashlatorApp.kt          shell: status row, screen, tab bar, overlays
 ├── DashlatorStore.kt        all state and transitions
 ├── data/Corpus.kt           languages, phrases, scripted turns
-├── speech/Speaker.kt        platform TextToSpeech
+├── speech/Speaker.kt        platform TextToSpeech, and why it made no sound
+├── speech/Recognition.kt    whether this device can listen at all
 └── ui/
     ├── Tokens.kt            the Industry palette
     ├── Type.kt              Barlow / Barlow Condensed and the type scale
     ├── Primitives.kt        DashSurface, registration marks, focus ring, icons
     ├── DashIcons.kt         the icon set
-    ├── components/          status row, tab bar, buttons, sheets
-    └── screens/             the eight screens
+    ├── components/          status row, tab bar, buttons, sheets, notices
+    └── screens/             the nine screens
+
+app/src/test/java/app/dashlator/
+├── DashlatorStoreTest.kt    every transition: matching, pivots, scans, notices
+└── data/CorpusTest.kt       the corpus cannot rot quietly
 ```

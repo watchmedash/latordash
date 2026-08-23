@@ -60,7 +60,10 @@ private val TOGGLES = listOf(
     ),
     ToggleSpec(
         label = "Detect spoken language",
-        note = "Picks between your two chosen packs",
+        // Kept live rather than shown dead: it holds the preference a
+        // recogniser will read the day one is wired in, and the note says
+        // plainly that speech input is what it steers.
+        note = "Picks between your two packs once speech input is on",
         get = { it.autodetect },
         set = { t, v -> t.copy(autodetect = v) },
     ),
@@ -82,7 +85,7 @@ fun SettingsScreen(store: DashlatorStore, modifier: Modifier = Modifier) {
                 ToggleRow(
                     spec = spec,
                     value = spec.get(store.toggles),
-                    onChange = { store.setToggles(spec.set(store.toggles, it)) },
+                    onChange = { store.updateToggles(spec.set(store.toggles, it)) },
                 )
             }
         }
@@ -98,7 +101,7 @@ fun SettingsScreen(store: DashlatorStore, modifier: Modifier = Modifier) {
                     RateOption(
                         rate = rate,
                         selected = store.rate == rate,
-                        onSelect = { store.setRate(rate) },
+                        onSelect = { store.selectRate(rate) },
                     )
                 }
             }

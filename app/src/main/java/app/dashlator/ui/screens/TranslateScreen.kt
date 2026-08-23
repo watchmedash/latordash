@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -25,6 +26,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import app.dashlator.DashlatorStore
@@ -40,7 +42,10 @@ import app.dashlator.ui.body
 import app.dashlator.ui.cond
 import app.dashlator.ui.components.GhostIconButton
 import app.dashlator.ui.components.OutlineButton
+import app.dashlator.ui.components.PivotNotice
 import app.dashlator.ui.components.PrimaryButton
+import app.dashlator.ui.components.SpeechNoticeStrip
+import app.dashlator.ui.editorDirection
 import app.dashlator.ui.kicker
 import app.dashlator.ui.screenTitle
 import app.dashlator.ui.textDirection
@@ -199,22 +204,36 @@ private fun InputPlate(store: DashlatorStore, speak: (String, String) -> Unit) {
                 value = store.inputText,
                 onValueChange = store::onType,
                 modifier = Modifier.fillMaxWidth(),
+                // Typing is the one place direction is resolved from content
+                // rather than declared: an Arabic field still opens at the
+                // right edge, but a Latin run typed into it — a site name, a
+                // number — keeps its own punctuation on its own end.
                 textStyle = body(
                     size = 21f,
                     color = DashColors.Ink,
                     lineHeight = 21f * 1.35f,
-                    direction = textDirection(store.srcLang.rtl),
-                ),
+                    direction = editorDirection(store.srcLang.rtl),
+                ).copy(textAlign = TextAlign.Start),
                 minLines = 2,
                 cursorBrush = SolidColor(DashColors.Accent),
                 decorationBox = { inner ->
                     // Placeholder and field share one box so they overlay
                     // rather than stacking.
-                    Box {
+                    Box(modifier = Modifier.fillMaxWidth()) {
                         if (store.inputText.isEmpty()) {
+                            // The placeholder sits on the reading edge too, so
+                            // an Arabic field does not start with grey text on
+                            // the wrong side of the plate.
                             DashText(
                                 text = "Type, speak or scan",
-                                style = body(21f, DashColors.Ink35, lineHeight = 21f * 1.35f),
+                                style = body(
+                                    size = 21f,
+                                    color = DashColors.Ink35,
+                                    lineHeight = 21f * 1.35f,
+                                    direction = editorDirection(store.srcLang.rtl),
+                                ),
+                                align = TextAlign.Start,
+                                modifier = Modifier.fillMaxWidth(),
                             )
                         }
                         inner()
@@ -288,6 +307,10 @@ private fun OutputPlate(store: DashlatorStore, speak: (String, String) -> Unit) 
                 )
             }
 
+            if (store.pivots) {
+                PivotNotice(route = store.pivotRoute)
+            }
+
             DashText(
                 text = store.outputText,
                 style = body(
@@ -296,22 +319,53 @@ private fun OutputPlate(store: DashlatorStore, speak: (String, String) -> Unit) 
                     lineHeight = outputSize * 1.4f,
                     direction = textDirection(store.tgtLang.rtl),
                 ),
+                align = TextAlign.Start,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 36.dp),
             )
 
             if (store.showRoman) {
+                // Latin whatever the line above it is: pinned left-to-right so
+                // it does not swing to the right edge under an Arabic output.
                 DashText(
                     text = store.outputRoman.orEmpty(),
-                    style = body(13f, DashColors.Ink60, italic = true),
+                    style = body(
+                        size = 13f,
+                        color = DashColors.Ink60,
+                        italic = true,
+                        direction = TextDirection.Ltr,
+                    ),
+                    align = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            store.speechNotice?.let { notice ->
+                SpeechNoticeStrip(
+                    notice = notice,
+                    onDismiss = store::dismissSpeechNotice,
+                    // Every reason speech failed still leaves the written
+                    // translation, so the way out is to hold it up.
+                    actionLabel = if (store.outputText.isNotEmpty()) "Hold it up" else null,
+                    onAction = if (store.outputText.isNotEmpty()) {
+                        { store.openReader(
+                            text = store.outputText,
+                            roman = store.outputRoman.takeIf { store.showRoman },
+                            languageCode = store.tgt,
+                            sourceLabel = "Translation",
+                        ) }
+                    } else {
+                        null
+                    },
                 )
             }
 
             if (!store.matched) {
                 DashText(
-                    text = "This prototype carries seven phrases in all five languages. " +
-                        "Tap one below to see real output.",
+                    text = "Nothing in the phrasebook matches that. Dashlator carries " +
+                        "${Corpus.phrases.size} phrases in all five languages — tap one below, or " +
+                        "search the phrasebook.",
                     style = body(12f, DashColors.Ink55, lineHeight = 12f * 1.5f),
                 )
             }
@@ -351,6 +405,22 @@ private fun OutputPlate(store: DashlatorStore, speak: (String, String) -> Unit) 
                         ),
                     )
                 }
+                // The other half of "Play aloud": when it cannot be heard, or
+                // when the room is too loud for it, it gets held up instead.
+                GhostIconButton(
+                    icon = DashIcons.Expand,
+                    onClick = {
+                        store.openReader(
+                            text = store.outputText,
+                            roman = store.outputRoman.takeIf { store.showRoman },
+                            languageCode = store.tgt,
+                            sourceLabel = "Translation",
+                        )
+                    },
+                    contentDescription = "Hold up at reading size",
+                    size = 38.dp,
+                    tint = DashColors.Ink50,
+                )
                 GhostIconButton(
                     icon = if (store.isCurrentSaved) DashIcons.StarFilled else DashIcons.Star,
                     onClick = { store.toggleSaved(store.phraseIndex) },
@@ -364,22 +434,54 @@ private fun OutputPlate(store: DashlatorStore, speak: (String, String) -> Unit) 
     }
 }
 
-/** The seven phrases this build can translate, in the language you speak. */
+/**
+ * The short list, in the language you speak.
+ *
+ * The canvas showed the whole corpus here because the whole corpus was seven
+ * phrases. It is forty now, so this is the handful worth one tap — a starred
+ * phrase joins them, since starring one is exactly the statement that it should
+ * be near to hand. The rest live in the phrasebook, and the row says so rather
+ * than leaving the shorter list looking like the whole of it.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun QuickPhrases(store: DashlatorStore) {
+    val shown = remember(store.saved) {
+        (store.saved + Corpus.quickPhraseIndices).distinct().take(QUICK_PHRASE_LIMIT)
+    }
+
     Column(modifier = Modifier.fillMaxWidth()) {
-        DashText(
-            text = "Quick phrases".uppercase(),
-            style = kicker(size = 10f, color = DashColors.Ink50),
-            modifier = Modifier.padding(bottom = 8.dp),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            DashText(
+                text = "Quick phrases".uppercase(),
+                style = kicker(size = 10f, color = DashColors.Ink50),
+            )
+            DashSurface(
+                onClick = { store.go(Screen.Phrasebook) },
+                hoverBackground = DashColors.AccentTint14,
+                pressBackground = DashColors.AccentTint18,
+                padding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                contentDescription = "Open the phrasebook",
+            ) {
+                DashText(
+                    text = "All ${Corpus.phrases.size} in Phrasebook",
+                    style = body(11f, DashColors.AccentDeep),
+                )
+            }
+        }
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Corpus.phrases.forEachIndexed { index, phrase ->
+            shown.forEach { index ->
+                val phrase = Corpus.phrases[index]
                 val selected = index == store.phraseIndex && store.typed == null
                 DashSurface(
                     onClick = { store.choosePhrase(index) },
@@ -402,6 +504,9 @@ private fun QuickPhrases(store: DashlatorStore) {
         }
     }
 }
+
+/** Eight chips is two or three rows on a phone — past that it is a list, not a shortcut. */
+private const val QUICK_PHRASE_LIMIT = 8
 
 /* ------------------------------------------------------------- local rules */
 

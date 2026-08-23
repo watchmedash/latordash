@@ -74,6 +74,34 @@ object DashIcons {
         "M8.5 14a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0",
     )
 
+    /**
+     * Four corner brackets — opens reader mode.
+     *
+     * Not in the canvas: reader mode is one of its Next steps, so the icon is
+     * drawn in the same idiom as the set, square-cornered rather than Lucide's
+     * rounded `maximize`.
+     */
+    val Expand: ImageVector = strokeIcon(
+        "M3 8V3h5",
+        "M16 3h5v5",
+        "M21 16v5h-5",
+        "M8 21H3v-5",
+    )
+
+    /** A circling arrow — scan again after the frame came back empty. */
+    val Rescan: ImageVector = strokeIcon(
+        "M20 12a8 8 0 1 1-2.34-5.66",
+        "M20 3v4h-4",
+    )
+
+    /** The microphone struck through — this device has no speech recogniser. */
+    val MicOff: ImageVector = strokeIcon(
+        "M9 5.5a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z",
+        "M5 10.5v1a7 7 0 0 0 14 0v-1",
+        "M12 19v3",
+        "M4 3l16 18",
+    )
+
     /** The phrasebook star, outlined. */
     private const val STAR = "M12 3.5l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.9-5.4 2.9 1-6L3.3 9.9l6-.9z"
     val Star: ImageVector = strokeIcon(STAR)

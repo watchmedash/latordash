@@ -60,4 +60,9 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    // The store and the corpus are plain Kotlin with no Android types in the
+    // parts worth testing, so they run on the JVM without Robolectric or a
+    // device. `./gradlew test` is the whole suite.
+    testImplementation(libs.junit)
 }
