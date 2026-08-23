@@ -55,6 +55,9 @@ block holds the original state logic that `DashlatorStore.kt` mirrors field for 
   (Google's offline TTS ships an Urdu voice and none for Nepali).
 - `README.md` — the human-facing version of this file: per-screen table, and the
   reasoning behind each decision that departs from the canvas.
+- `docs/translation-engine.md` — whether to bundle a real translation model instead of
+  translating by lookup. Read it before proposing ML Kit (it cannot be bundled) or NLLB
+  (its licence forbids this use case by name). Checked August 2026.
 - `HANDOFF.md` — the Claude Design bundle's own instructions; it describes `project/`,
   not this app, and its "read the canvas in full first" advice still applies.
 - The canvas's left column lists Assumptions and its right column lists **Next steps**.
